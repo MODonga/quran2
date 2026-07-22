@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { sessionApi, Ayah, StartSessionResponse, QuizQuestion } from '@/lib/session.api';
 
-type SessionStatus = 'idle' | 'loading' | 'viewing' | 'quizzing' | 'result' | 'redirect_review';
+type SessionStatus = 'idle' | 'loading' | 'viewing' | 'quizzing' | 'result' | 'redirect_review' | 'review_quizzing';
 
 interface SessionState {
     currentAyah: Ayah | null;
@@ -51,7 +51,25 @@ export const useSessionStore = create<SessionState>((set, get) => ({
             const response = await sessionApi.startSession();
 
             if (response.status === 'review_pending') {
-                set({ status: 'redirect_review', isLoading: false });
+                // Start review quiz directly without redirecting
+                set({ mode: 'review', isLoading: true, error: null });
+                try {
+                    const questions = await sessionApi.generateQuiz(15, undefined, 'review');
+                    set({
+                        status: 'quizzing',
+                        questions,
+                        currentQuestionIndex: 0,
+                        score: 0,
+                        lastAnswerResult: null,
+                        isLoading: false
+                    });
+                } catch (quizError: any) {
+                    set({
+                        error: quizError.response?.data?.message || 'فشل في تحميل مراجعة الآيات',
+                        isLoading: false,
+                        status: 'idle'
+                    });
+                }
             } else if ((response.status === 'new_ayah_unlocked' || response.status === 'viewing') && response.next_ayah) {
                 set({
                     status: 'viewing',
@@ -144,14 +162,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     },
 
     submitQuizSuccess: async () => {
-        const { score, questions, currentAyah } = get();
+        const { score, questions, currentAyah, mode } = get();
         const percentage = questions.length > 0 ? (score / questions.length) * 100 : 0;
         const success = percentage >= 80;
 
         set({ isLoading: true });
 
         try {
-            if (success && currentAyah) {
+            if (mode !== 'review' && success && currentAyah) {
+                // Only confirm new ayahs; review answers are already tracked per-question
                 await sessionApi.confirmAyah(currentAyah.ayah_id);
             }
 
@@ -161,7 +180,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
                 isLoading: false
             });
         } catch (error: any) {
-            set({ error: 'فشل في تأكيد الحفظ', isLoading: false });
+            set({ error: mode === 'review' ? 'فشل في تسجيل المراجعة' : 'فشل في تأكيد الحفظ', isLoading: false });
         }
     },
 
