@@ -30,13 +30,8 @@ export default function RegisterView() {
         try {
             await authApi.register({ name, email, password, password_confirmation: password });
             router.push('/login');
-        } catch (err: any) {
-            console.log(err);
-            console.log(err.response);
-            console.log(err.response?.status);
-            console.log(err.response?.data);
-
-            setError(getErrorMessage(err, 'حدث خطأ أثناء التسجيل'));
+        } catch (error) {
+            setError(getErrorMessage(error, 'حدث خطأ أثناء التسجيل'));
         } finally {
             setLoading(false);
         }

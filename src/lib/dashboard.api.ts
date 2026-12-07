@@ -1,5 +1,7 @@
 import { axiosInstance } from './axios';
 
+import type { Ayah } from './session.api';
+
 export interface DashboardStats {
     memorized_ayahs: number;
     streak: number;
@@ -18,19 +20,25 @@ export interface DetailedStats extends DashboardStats {
     most_failed_ayahs: FailedAyah[];
 }
 
+export interface StartSessionResult {
+    status: string;
+    next_ayah?: Ayah;
+}
+
 export const dashboardApi = {
     getStats: async (): Promise<DashboardStats> => {
-        const response = await axiosInstance.get('/stats');
+        const response = await axiosInstance.get<DashboardStats>('/stats');
         return response.data;
     },
 
     getDetailedStats: async (): Promise<DetailedStats> => {
-        const response = await axiosInstance.get('/stats'); // The endpoint returns detailed info per prompt
+        // `GET /stats` returns the detailed payload for this API version.
+        const response = await axiosInstance.get<DetailedStats>('/stats');
         return response.data;
     },
 
-    startSession: async (): Promise<{ status: string; next_ayah?: any }> => {
-        const response = await axiosInstance.post('/session/start');
+    startSession: async (): Promise<StartSessionResult> => {
+        const response = await axiosInstance.post<StartSessionResult>('/session/start');
         return response.data;
-    }
+    },
 };

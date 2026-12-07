@@ -1,9 +1,14 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://quran-production-9f01.up.railway.app/api';
+const FALLBACK_API_URL = 'http://localhost:8000/api';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || FALLBACK_API_URL;
 
 if (!process.env.NEXT_PUBLIC_API_URL && typeof window !== 'undefined') {
-    console.warn('NEXT_PUBLIC_API_URL is not defined. Using fallback URL:', API_URL);
+    console.warn(
+        `NEXT_PUBLIC_API_URL is not set. Falling back to ${FALLBACK_API_URL}. ` +
+        'Set it in .env.local (see .env.example) to reach your Laravel backend.'
+    );
 }
 
 export const axiosInstance = axios.create({
@@ -15,43 +20,43 @@ export const axiosInstance = axios.create({
     },
 });
 
-// Request Interceptor
+/** Endpoints where a 401 means "wrong credentials" or "already signing out", not an expired session. */
+const SILENT_401_PATHS = ['/login', '/logout', '/register', '/password/send-code', '/password/verify-code', '/password/reset'];
+
+function isSilentAuthRequest(url: string | undefined): boolean {
+    if (!url) return false;
+    return SILENT_401_PATHS.some((path) => url.endsWith(path));
+}
+
 axiosInstance.interceptors.request.use(
     (config) => {
         if (typeof window !== 'undefined') {
-            const token = localStorage.getItem('token');
+            const token = window.localStorage.getItem('token');
             if (token) {
                 config.headers.Authorization = `Bearer ${token}`;
             }
         }
         return config;
     },
-    (error) => {
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
-// Response Interceptor
 axiosInstance.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401 || error.response?.status === 403) {
-            // Don't redirect if we are hitting the login endpoint (invalid credentials)
-            // or if we are already on the login page
-            const isLoginRequest = error.config?.url?.endsWith('/login');
-            const isLoginPage = typeof window !== 'undefined' && window.location.pathname === '/login';
+        const status = error.response?.status;
+        const isAuthFailure = status === 401 || status === 403;
 
-            if (!isLoginRequest && !isLoginPage) {
-                if (typeof window !== 'undefined') {
-                    // Notify user before redirecting so they know why it happened
-                    alert('انتهت صلاحية الجلسة أو تم حذف الحساب. يرجى تسجيل الدخول مرة أخرى.');
-
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('user');
-                    window.location.href = '/login';
-                }
+        if (isAuthFailure && typeof window !== 'undefined') {
+            const onLoginPage = window.location.pathname === '/login';
+            if (!isSilentAuthRequest(error.config?.url) && !onLoginPage) {
+                window.alert('انتهت صلاحية الجلسة أو تم حذف الحساب. يرجى تسجيل الدخول مرة أخرى.');
+                window.localStorage.removeItem('token');
+                window.localStorage.removeItem('user');
+                window.location.href = '/login';
             }
         }
+
         return Promise.reject(error);
     }
 );

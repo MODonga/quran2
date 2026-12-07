@@ -1,24 +1,23 @@
 'use client';
 
 import { useThemeStore } from '@/store/theme.store';
-import { useEffect, useState } from 'react';
+import { useIsClient } from '@/lib/useIsClient';
 
 export default function ThemeToggle() {
-    const { theme, toggleTheme } = useThemeStore();
-    const [mounted, setMounted] = useState(false);
+    const theme = useThemeStore((state) => state.theme);
+    const toggleTheme = useThemeStore((state) => state.toggleTheme);
+    const isClient = useIsClient();
 
-    // Prevent hydration mismatch
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) return <div className="w-10 h-10"></div>;
+    // The stored theme is only known in the browser, so keep the server and
+    // first client render identical.
+    if (!isClient) return <div className="w-10 h-10" />;
 
     return (
         <button
             onClick={toggleTheme}
             className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all border border-gray-100 dark:border-gray-700"
             aria-label="تبديل الوضع الليلي"
+            title={theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}
         >
             {theme === 'light' ? (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

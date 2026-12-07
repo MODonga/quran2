@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+
 import { useSessionStore } from '@/store/session.store';
+import { useIsClient } from '@/lib/useIsClient';
 import AyahDisplay from '@/components/session/AyahDisplay';
 import StartQuizButton from '@/components/session/StartQuizButton';
 import QuizView from '@/components/quiz/QuizView';
@@ -10,10 +12,11 @@ import ResultView from '@/components/session/ResultView';
 
 export default function SessionView() {
     const router = useRouter();
+    const isClient = useIsClient();
     const {
         currentAyah,
         status,
-        mode, // Get mode
+        mode,
         isLoading,
         error,
         initSession,
@@ -23,29 +26,21 @@ export default function SessionView() {
         submitAnswer,
         isSubmittingAnswer,
         lastAnswerResult,
-        nextQuestion
+        nextQuestion,
     } = useSessionStore();
 
-    const [mounted, setMounted] = useState(false);
-
     useEffect(() => {
-        setMounted(true);
-        initSession();
-        // Cleanup on unmount
+        void initSession();
         return () => useSessionStore.getState().resetSession();
     }, [initSession]);
 
     useEffect(() => {
-        if (!mounted) return;
-
-        // Give initSession a moment to start if needed, but usually isLoading is flipped synchronously
+        if (!isClient) return;
         if (isLoading || status === 'loading') return;
-
         if (status === 'idle' && !currentAyah) {
-            // Only redirect if we've ostensibly finished or never started
-            router.push('/quran/dashboard');
+            router.replace('/quran/dashboard');
         }
-    }, [status, currentAyah, isLoading, router, mounted]);
+    }, [isClient, status, currentAyah, isLoading, router]);
 
     if (isLoading && !currentAyah && status !== 'quizzing') {
         return (
@@ -63,12 +58,20 @@ export default function SessionView() {
                 <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm text-center max-w-md border border-gray-100 dark:border-gray-700">
                     <div className="text-red-500 text-xl mb-4">⚠️</div>
                     <p className="font-ui text-gray-700 dark:text-gray-300 mb-6">{error}</p>
-                    <button
-                        onClick={() => initSession()}
-                        className="px-6 py-2 bg-primary text-white rounded-lg font-ui hover:bg-emerald-700 transition-colors"
-                    >
-                        حاول مرة أخرى
-                    </button>
+                    <div className="flex gap-3 justify-center">
+                        <button
+                            onClick={() => void initSession()}
+                            className="px-6 py-2 bg-primary text-white rounded-lg font-ui hover:bg-emerald-700 transition-colors"
+                        >
+                            حاول مرة أخرى
+                        </button>
+                        <button
+                            onClick={() => router.push('/quran/dashboard')}
+                            className="px-6 py-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg font-ui hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                        >
+                            العودة للوحة التحكم
+                        </button>
+                    </div>
                 </div>
             </div>
         );
@@ -77,7 +80,6 @@ export default function SessionView() {
     if (status === 'quizzing') {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:py-20 lg:py-24 transition-all duration-500">
-                {/* Review mode banner */}
                 {mode === 'review' && (
                     <div className="w-full max-w-2xl mb-6 bg-amber-50 dark:bg-amber-900/20 border-r-4 border-amber-500 p-4 rounded-lg shadow-sm">
                         <div className="flex items-center">
@@ -102,6 +104,7 @@ export default function SessionView() {
                     isSubmitting={isSubmittingAnswer}
                     lastResult={lastAnswerResult}
                     onNext={nextQuestion}
+                    loading={isLoading}
                 />
             </div>
         );
@@ -119,11 +122,8 @@ export default function SessionView() {
         <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col transition-colors">
             <main className="flex-grow flex items-center justify-center py-12 px-4 sm:py-5 sm:px-6 lg:py-30 lg:px-8">
                 <div className="w-full max-w-4xl flex flex-col justify-center">
-
                     {currentAyah && (
                         <div className="transition-all duration-500 ease-in-out transform translate-y-0 opacity-100">
-
-                            {/* SRS Review Alert */}
                             {mode === 'review' && (
                                 <div className="mb-6 bg-amber-50 dark:bg-amber-900/20 border-r-4 border-amber-500 p-4 rounded-lg shadow-sm">
                                     <div className="flex items-center">
@@ -151,11 +151,10 @@ export default function SessionView() {
                             />
 
                             <div className="mt-10">
-                                <StartQuizButton onClick={startQuiz} loading={isLoading} />
+                                <StartQuizButton onClick={() => void startQuiz()} loading={isLoading} />
                             </div>
                         </div>
                     )}
-
                 </div>
             </main>
         </div>

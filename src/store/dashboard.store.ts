@@ -1,14 +1,18 @@
 import { create } from 'zustand';
-import { dashboardApi, DashboardStats } from '@/lib/dashboard.api';
+
 import { authApi } from '@/lib/auth.api';
+import { dashboardApi, type DashboardStats } from '@/lib/dashboard.api';
+import { getErrorMessage } from '@/lib/errorHelper';
+
+export interface LastAyahSummary {
+    id: number;
+    text: string;
+    surah: string;
+}
 
 interface DashboardState {
     stats: DashboardStats | null;
-    lastAyah: {
-        id: number;
-        text: string;
-        surah: string;
-    } | null;
+    lastAyah: LastAyahSummary | null;
     isLoading: boolean;
     error: string | null;
 
@@ -24,26 +28,31 @@ export const useDashboardStore = create<DashboardState>((set) => ({
     fetchDashboardData: async () => {
         set({ isLoading: true, error: null });
         try {
-            // Fetch stats and profile in parallel
             const [statsData, profileData] = await Promise.all([
                 dashboardApi.getStats(),
-                authApi.getProfile()
+                authApi.getProfile(),
             ]);
+
+            const hasLastAyah =
+                typeof profileData.last_ayah_id === 'number' &&
+                typeof profileData.last_ayah_text === 'string' &&
+                typeof profileData.last_surah_name === 'string';
 
             set({
                 stats: statsData,
-                lastAyah: {
-                    id: profileData.last_ayah_id,
-                    text: profileData.last_ayah_text,
-                    surah: profileData.last_surah_name
-                },
-                isLoading: false
+                lastAyah: hasLastAyah
+                    ? {
+                        id: profileData.last_ayah_id as number,
+                        text: profileData.last_ayah_text as string,
+                        surah: profileData.last_surah_name as string,
+                    }
+                    : null,
+                isLoading: false,
             });
-        } catch (error: any) {
-            console.error('Failed to fetch dashboard data:', error);
+        } catch (error) {
             set({
-                error: error.response?.data?.message || 'Failed to load dashboard data',
-                isLoading: false
+                error: getErrorMessage(error, 'فشل في تحميل بيانات لوحة التحكم'),
+                isLoading: false,
             });
         }
     },

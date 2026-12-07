@@ -1,16 +1,21 @@
 import { create } from 'zustand';
-import { sessionApi, Ayah, StartSessionResponse, QuizQuestion } from '@/lib/session.api';
 
-type SessionStatus = 'idle' | 'loading' | 'viewing' | 'quizzing' | 'result' | 'redirect_review' | 'review_quizzing';
+import { sessionApi, type Ayah, type QuizQuestion } from '@/lib/session.api';
+import { getErrorMessage, getValidationError } from '@/lib/errorHelper';
+import { isQuizPassed } from '@/lib/quiz';
+
+type SessionStatus = 'idle' | 'loading' | 'viewing' | 'quizzing' | 'result';
+
+export type SessionMode = 'new' | 'review';
 
 interface SessionState {
     currentAyah: Ayah | null;
     status: SessionStatus;
-    mode: 'new' | 'review' | null; // Added mode
+    mode: SessionMode | null;
     isLoading: boolean;
     error: string | null;
 
-    // Quiz State
+    // Quiz state
     questions: QuizQuestion[];
     currentQuestionIndex: number;
     isSubmittingAnswer: boolean;
@@ -19,15 +24,12 @@ interface SessionState {
     quizSuccess: boolean;
 
     initSession: () => Promise<void>;
-
-    // Quiz Actions
     startQuiz: () => Promise<void>;
     submitAnswer: (answer: string | number | number[]) => Promise<void>;
     nextQuestion: () => void;
     submitQuizSuccess: () => Promise<void>;
     retryQuiz: () => void;
     continueSession: () => Promise<void>;
-
     resetSession: () => void;
 }
 
@@ -51,99 +53,100 @@ export const useSessionStore = create<SessionState>((set, get) => ({
             const response = await sessionApi.startSession();
 
             if (response.status === 'review_pending') {
-                // Start review quiz directly without redirecting
                 set({ mode: 'review', isLoading: true, error: null });
                 try {
                     const questions = await sessionApi.generateQuiz(15, undefined, 'review');
+                    if (questions.length === 0) {
+                        set({ error: 'لا توجد أسئلة مراجعة متاحة حالياً. حاول لاحقاً.', isLoading: false, status: 'idle' });
+                        return;
+                    }
                     set({
                         status: 'quizzing',
                         questions,
                         currentQuestionIndex: 0,
                         score: 0,
                         lastAnswerResult: null,
-                        isLoading: false
-                    });
-                } catch (quizError: any) {
-                    set({
-                        error: quizError.response?.data?.message || 'فشل في تحميل مراجعة الآيات',
                         isLoading: false,
-                        status: 'idle'
+                    });
+                } catch (quizError) {
+                    set({
+                        error: getErrorMessage(quizError, 'فشل في تحميل مراجعة الآيات'),
+                        isLoading: false,
+                        status: 'idle',
                     });
                 }
-            } else if ((response.status === 'new_ayah_unlocked' || response.status === 'viewing') && response.next_ayah) {
+                return;
+            }
+
+            if ((response.status === 'new_ayah_unlocked' || response.status === 'viewing') && response.next_ayah) {
                 set({
                     status: 'viewing',
                     currentAyah: response.next_ayah,
-                    mode: response.mode || 'new', // Store mode
-                    isLoading: false
+                    mode: response.mode === 'review' ? 'review' : 'new',
+                    isLoading: false,
                 });
-            } else {
-                set({ error: 'استجابة غير متوقعة من الخادم', isLoading: false, status: 'idle' });
+                return;
             }
-        } catch (error: any) {
-            console.error('Failed to init session', error);
+
+            set({ error: 'استجابة غير متوقعة من الخادم', isLoading: false, status: 'idle' });
+        } catch (error) {
             set({
-                error: error.response?.data?.message || 'فشل في بدء الجلسة',
+                error: getErrorMessage(error, 'فشل في بدء الجلسة'),
                 isLoading: false,
-                status: 'idle'
+                status: 'idle',
             });
         }
     },
 
     startQuiz: async () => {
-        const { currentAyah } = get();
+        const { currentAyah, mode } = get();
 
-        // Validate currentAyah exists
-        if (!currentAyah || !currentAyah.ayah_id) {
+        if (!currentAyah?.ayah_id) {
             set({
                 error: 'خطأ: لم يتم تحديد الآية. يرجى إعادة تحميل الصفحة.',
                 isLoading: false,
-                status: 'viewing'
+                status: 'viewing',
             });
             return;
         }
 
         set({ isLoading: true, error: null });
         try {
-            // Pass the current ayah ID to ensure quiz tests this specific ayah
-            // Pass mode to allow backend to customize quiz generation (e.g. strictness)
-            const { mode } = get();
-            const questions = await sessionApi.generateQuiz(15, currentAyah.ayah_id, mode || undefined);
+            const questions = await sessionApi.generateQuiz(15, currentAyah.ayah_id, mode ?? undefined);
+            if (questions.length === 0) {
+                set({ error: 'لم يتم توليد أي سؤال لهذه الآية. حاول مرة أخرى.', isLoading: false, status: 'viewing' });
+                return;
+            }
             set({
                 status: 'quizzing',
                 questions,
                 currentQuestionIndex: 0,
                 score: 0,
                 lastAnswerResult: null,
-                isLoading: false
+                isLoading: false,
             });
-        } catch (error: any) {
-            const errorMessage = error.response?.data?.message ||
-                error.response?.data?.errors?.target_ayah_id?.[0] ||
-                'فشل في توليد الاختبار';
-            set({ error: errorMessage, isLoading: false, status: 'viewing' });
+        } catch (error) {
+            const message =
+                getValidationError(error, 'target_ayah_id') ?? getErrorMessage(error, 'فشل في توليد الاختبار');
+            set({ error: message, isLoading: false, status: 'viewing' });
         }
     },
 
-    submitAnswer: async (answer: string | number | number[]) => {
+    submitAnswer: async (answer) => {
         const { questions, currentQuestionIndex, score } = get();
         const currentQuestion = questions[currentQuestionIndex];
-
         if (!currentQuestion) return;
 
         set({ isSubmittingAnswer: true });
-
         try {
             const result = await sessionApi.submitAnswer(currentQuestion.id, answer);
-
             set({
                 isSubmittingAnswer: false,
                 lastAnswerResult: { correct: result.correct, feedback: result.feedback },
-                score: result.correct ? score + 1 : score
+                score: result.correct ? score + 1 : score,
             });
-
-        } catch (error: any) {
-            set({ isSubmittingAnswer: false, error: 'فشل في إرسال الإجابة' });
+        } catch (error) {
+            set({ isSubmittingAnswer: false, error: getErrorMessage(error, 'فشل في إرسال الإجابة') });
         }
     },
 
@@ -151,36 +154,34 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         const { questions, currentQuestionIndex } = get();
 
         if (currentQuestionIndex < questions.length - 1) {
-            set({
-                currentQuestionIndex: currentQuestionIndex + 1,
-                lastAnswerResult: null
-            });
-        } else {
-            // Quiz Finished
-            get().submitQuizSuccess();
+            set({ currentQuestionIndex: currentQuestionIndex + 1, lastAnswerResult: null });
+            return;
         }
+
+        void get().submitQuizSuccess();
     },
 
     submitQuizSuccess: async () => {
         const { score, questions, currentAyah, mode } = get();
-        const percentage = questions.length > 0 ? (score / questions.length) * 100 : 0;
-        const success = percentage >= 80;
+        const success = isQuizPassed(score, questions.length);
 
         set({ isLoading: true });
-
         try {
             if (mode !== 'review' && success && currentAyah) {
-                // Only confirm new ayahs; review answers are already tracked per-question
+                // Only new ayahs are confirmed here; review answers are scored per question.
                 await sessionApi.confirmAyah(currentAyah.ayah_id);
             }
-
+            set({ status: 'result', quizSuccess: success, isLoading: false, error: null });
+        } catch (error) {
             set({
+                error: getErrorMessage(
+                    error,
+                    mode === 'review' ? 'فشل في تسجيل المراجعة' : 'فشل في تأكيد الحفظ'
+                ),
+                isLoading: false,
                 status: 'result',
-                quizSuccess: success,
-                isLoading: false
+                quizSuccess: false,
             });
-        } catch (error: any) {
-            set({ error: mode === 'review' ? 'فشل في تسجيل المراجعة' : 'فشل في تأكيد الحفظ', isLoading: false });
         }
     },
 
@@ -191,7 +192,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
             currentQuestionIndex: 0,
             score: 0,
             lastAnswerResult: null,
-            quizSuccess: false
+            quizSuccess: false,
+            error: null,
         });
     },
 
@@ -203,12 +205,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         set({
             currentAyah: null,
             status: 'idle',
+            mode: null,
             error: null,
             isLoading: false,
             questions: [],
+            currentQuestionIndex: 0,
+            isSubmittingAnswer: false,
             lastAnswerResult: null,
             score: 0,
-            quizSuccess: false
+            quizSuccess: false,
         });
-    }
+    },
 }));

@@ -1,5 +1,7 @@
 import { create } from 'zustand';
+
 import { axiosInstance } from '@/lib/axios';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 export interface HadithDashboardStats {
     memorized_hadiths: number;
@@ -23,12 +25,12 @@ export const useHadithDashboardStore = create<HadithDashboardState>((set) => ({
     fetchStats: async () => {
         set({ isLoading: true, error: null });
         try {
-            const response = await axiosInstance.get('/hadith/stats');
+            const response = await axiosInstance.get<HadithDashboardStats>('/hadith/stats');
             set({ stats: response.data, isLoading: false });
-        } catch (error: any) {
+        } catch (error) {
             set({
-                error: error.response?.data?.message || 'Failed to load Hadith stats',
-                isLoading: false
+                error: getErrorMessage(error, 'فشل في تحميل إحصائيات الأحاديث'),
+                isLoading: false,
             });
         }
     },

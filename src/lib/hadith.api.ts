@@ -38,40 +38,63 @@ export interface HadithReviewSchedule {
     hadith?: Hadith;
 }
 
+export interface HadithOption {
+    text: string;
+    correct: boolean;
+}
+
 export interface HadithQuestion {
     type: 'mcq' | 'book_source' | 'completion';
     prompt: string;
-    options: { text: string; correct: boolean }[];
+    options: HadithOption[];
     hadith_id: number;
+}
+
+/** The hadith quiz is graded in the browser from the option's `correct` flag. */
+export interface HadithAnswer {
+    correct: boolean;
+}
+
+export interface HadithSessionStart {
+    status: string;
+    mode?: 'new' | 'review';
+    next_hadith?: Hadith;
+    message?: string;
+}
+
+export interface PaginatedHadiths {
+    data: Hadith[];
+    last_page: number;
 }
 
 export const hadithApi = {
     getBooks: async (): Promise<HadithBook[]> => {
-        const response = await axiosInstance.get('/hadith/books');
+        const response = await axiosInstance.get<HadithBook[]>('/hadith/books');
         return response.data;
     },
 
     getChapters: async (bookId: number): Promise<HadithChapter[]> => {
-        const response = await axiosInstance.get(`/hadith/books/${bookId}/chapters`);
+        const response = await axiosInstance.get<HadithChapter[]>(`/hadith/books/${bookId}/chapters`);
         return response.data;
     },
 
-    getHadiths: async (bookId: number, chapterId?: number, page: number = 1): Promise<{ data: Hadith[], last_page: number }> => {
-        let url = `/hadith/books/${bookId}/hadiths?page=${page}`;
-        if (chapterId) {
-            url += `&chapter_id=${chapterId}`;
-        }
-        const response = await axiosInstance.get(url);
+    getHadiths: async (bookId: number, chapterId?: number, page = 1): Promise<PaginatedHadiths> => {
+        const params = new URLSearchParams({ page: String(page) });
+        if (chapterId) params.set('chapter_id', String(chapterId));
+
+        const response = await axiosInstance.get<PaginatedHadiths>(
+            `/hadith/books/${bookId}/hadiths?${params.toString()}`
+        );
         return response.data;
     },
 
     getHadith: async (id: number): Promise<Hadith> => {
-        const response = await axiosInstance.get(`/hadith/${id}`);
+        const response = await axiosInstance.get<Hadith>(`/hadith/${id}`);
         return response.data;
     },
 
     getDueReviews: async (): Promise<HadithReviewSchedule[]> => {
-        const response = await axiosInstance.get('/hadith-review/due');
+        const response = await axiosInstance.get<HadithReviewSchedule[]>('/hadith-review/due');
         return response.data;
     },
 
@@ -80,7 +103,7 @@ export const hadithApi = {
     },
 
     generateQuiz: async (hadithId: number): Promise<HadithQuestion[]> => {
-        const response = await axiosInstance.get(`/hadith-quiz/generate?hadith_id=${hadithId}`);
+        const response = await axiosInstance.get<HadithQuestion[]>(`/hadith-quiz/generate?hadith_id=${hadithId}`);
         return response.data;
     },
 
@@ -88,12 +111,12 @@ export const hadithApi = {
         await axiosInstance.post('/hadith-quiz/submit', { hadith_id: hadithId, is_correct: isCorrect });
     },
 
-    startSession: async (): Promise<{ status: string; mode?: string; next_hadith?: Hadith; message?: string }> => {
-        const response = await axiosInstance.post('/hadith/session/start');
+    startSession: async (): Promise<HadithSessionStart> => {
+        const response = await axiosInstance.post<HadithSessionStart>('/hadith/session/start');
         return response.data;
     },
 
     confirmSession: async (hadithId: number): Promise<void> => {
         await axiosInstance.post('/hadith/session/confirm', { hadith_id: hadithId });
-    }
+    },
 };

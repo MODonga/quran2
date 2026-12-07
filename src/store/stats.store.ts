@@ -1,5 +1,7 @@
 import { create } from 'zustand';
-import { dashboardApi, DetailedStats, FailedAyah } from '@/lib/dashboard.api';
+
+import { dashboardApi, type FailedAyah } from '@/lib/dashboard.api';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 interface StatsState {
     memorizedAyahs: number;
@@ -27,18 +29,18 @@ export const useStatsStore = create<StatsState>((set) => ({
         try {
             const stats = await dashboardApi.getDetailedStats();
             set({
-                memorizedAyahs: stats.memorized_ayahs,
-                streak: stats.streak,
-                totalDays: stats.total_days,
-                accuracy: stats.accuracy,
-                mostFailedAyahs: stats.most_failed_ayahs || [],
-                isLoading: false
+                memorizedAyahs: stats.memorized_ayahs ?? 0,
+                streak: stats.streak ?? 0,
+                totalDays: stats.total_days ?? 0,
+                accuracy: stats.accuracy ?? 0,
+                mostFailedAyahs: stats.most_failed_ayahs ?? [],
+                isLoading: false,
             });
-        } catch (error: any) {
+        } catch (error) {
             set({
-                error: error.response?.data?.message || 'فشل في تحميل الإحصائيات',
-                isLoading: false
+                error: getErrorMessage(error, 'فشل في تحميل الإحصائيات'),
+                isLoading: false,
             });
         }
-    }
+    },
 }));

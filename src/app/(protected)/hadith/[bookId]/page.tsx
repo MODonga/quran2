@@ -2,6 +2,8 @@
 
 import { useEffect, useState, use } from 'react';
 import { hadithApi, Hadith, HadithBook, HadithChapter } from '@/lib/hadith.api';
+import { getErrorMessage } from '@/lib/errorHelper';
+import { paginationWindow } from '@/lib/quiz';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -36,8 +38,8 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
         try {
             await hadithApi.confirmMemorization(hadithId, true);
             showToast('تمت إضافة الحديث لجدول المراجعة بنجاح ✓', 'success');
-        } catch (e: any) {
-            showToast(e?.response?.data?.message || 'حدث خطأ، يرجى المحاولة مرة أخرى', 'error');
+        } catch (error) {
+            showToast(getErrorMessage(error, 'حدث خطأ، يرجى المحاولة مرة أخرى'), 'error');
         } finally {
             setAddingReview(null);
         }
@@ -101,7 +103,7 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
             </div>
             {/* Chapters Sidebar */}
             <aside className="w-full md:w-80 bg-white dark:bg-gray-800 border-l border-gray-100 dark:border-gray-700 p-6 overflow-y-auto max-h-screen sticky top-0">
-                <Link href="/hadith" className="text-primary font-bold mb-8 block hover:underline">
+                <Link href="/hadith/dashboard" className="text-primary font-bold mb-8 block hover:underline">
                     ← العودة للمكتبة
                 </Link>
 
@@ -151,7 +153,7 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
                                     </span>
                                 </div>
 
-                                <p className="text-quran leading-loose text-foreground">
+                                <p className="font-quran text-2xl leading-loose text-foreground">
                                     {hadith.text}
                                 </p>
 
@@ -184,24 +186,15 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
                 {/* Pagination */}
                 {!loading && totalPages > 1 && (
                     <div className="flex justify-center gap-2 pt-12">
-                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                            let pageNum = page;
-                            if (page <= 3) pageNum = i + 1;
-                            else if (page >= totalPages - 2) pageNum = totalPages - 4 + i;
-                            else pageNum = page - 2 + i;
-
-                            if (pageNum < 1 || pageNum > totalPages) return null;
-
-                            return (
-                                <button
-                                    key={pageNum}
-                                    onClick={() => setPage(pageNum)}
-                                    className={`w-10 h-10 rounded-full font-bold transition-all ${page === pageNum ? 'bg-primary text-white scale-110' : 'bg-white dark:bg-gray-800 text-gray-500 border border-gray-100 dark:border-gray-700 hover:border-primary'}`}
-                                >
-                                    {pageNum}
-                                </button>
-                            );
-                        })}
+                        {paginationWindow(page, totalPages).map((pageNum) => (
+                            <button
+                                key={pageNum}
+                                onClick={() => setPage(pageNum)}
+                                className={`w-10 h-10 rounded-full font-bold transition-all ${page === pageNum ? 'bg-primary text-white scale-110' : 'bg-white dark:bg-gray-800 text-gray-500 border border-gray-100 dark:border-gray-700 hover:border-primary'}`}
+                            >
+                                {pageNum}
+                            </button>
+                        ))}
                     </div>
                 )}
             </main>

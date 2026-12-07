@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { hadithApi, Hadith, HadithQuestion } from '@/lib/hadith.api';
+import { getErrorMessage } from '@/lib/errorHelper';
 import HadithQuizView from '@/components/hadith/HadithQuizView';
 import HadithResultView from '@/components/hadith/HadithResultView';
 
@@ -30,8 +31,8 @@ export default function HadithQuizPage({ params }: { params: Promise<{ hadithId:
                 ]);
                 setHadith(hadithData);
                 setQuestions(questionsData);
-            } catch (e: any) {
-                setError(e?.response?.data?.message || 'فشل في تحميل الاختبار. تأكد أن الحديث موجود.');
+            } catch (error) {
+                setError(getErrorMessage(error, 'فشل في تحميل الاختبار. تأكد أن الحديث موجود.'));
             } finally {
                 setLoading(false);
             }

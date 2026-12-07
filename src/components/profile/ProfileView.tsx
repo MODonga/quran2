@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
 import { useAuthStore } from '@/store/auth.store';
 import { authApi } from '@/lib/auth.api';
-import { useRouter } from 'next/navigation';
+import { getErrorMessage } from '@/lib/errorHelper';
+import { formatCountdown } from '@/lib/quiz';
 
 export default function ProfileView() {
     const { user, setUser } = useAuthStore();
@@ -27,21 +30,26 @@ export default function ProfileView() {
     const [passwordError, setPasswordError] = useState('');
     const [otpTimer, setOtpTimer] = useState(0);
 
+    // One interval runs while the code is valid and stops at zero.
+    const isCountingDown = otpTimer > 0;
+    useEffect(() => {
+        if (!isCountingDown) return;
+        const interval = setInterval(() => {
+            setOtpTimer((previous) => (previous <= 1 ? 0 : previous - 1));
+        }, 1000);
+        return () => clearInterval(interval);
+    }, [isCountingDown]);
+
     const handleOtpChange = (index: number, value: string) => {
         if (!/^\d*$/.test(value)) return;
-
-        // Find the first empty index if typing in any box
-        const firstEmptyIndex = otpArray.findIndex(digit => !digit);
-        // If the box they are typing in is ahead of an empty box, move the char to the first empty box
-        const targetIndex = (firstEmptyIndex !== -1 && firstEmptyIndex < index) ? firstEmptyIndex : index;
-
-        const newArray = [...otpArray];
-        newArray[targetIndex] = value.slice(-1);
-        setOtpArray(newArray);
-
-        // Move focus to next input
-        if (value && targetIndex < 5) {
-            document.getElementById(`otp-${targetIndex + 1}`)?.focus();
+        const digit = value.slice(-1);
+        setOtpArray((previous) => {
+            const next = [...previous];
+            next[index] = digit;
+            return next;
+        });
+        if (digit && index < 5) {
+            document.getElementById(`otp-${index + 1}`)?.focus();
         }
     };
 
@@ -74,10 +82,10 @@ export default function ProfileView() {
         setProfileMessage({ type: '', text: '' });
         try {
             const res = await authApi.updateProfile({ name, email });
-            setUser(res.user);
-            setProfileMessage({ type: 'success', text: res.message });
-        } catch (err: any) {
-            setProfileMessage({ type: 'error', text: err.response?.data?.message || 'فشل التحديث' });
+            if (res.user) setUser(res.user);
+            setProfileMessage({ type: 'success', text: res.message ?? 'تم تحديث البيانات بنجاح' });
+        } catch (error) {
+            setProfileMessage({ type: 'error', text: getErrorMessage(error, 'فشل التحديث') });
         } finally {
             setIsUpdating(false);
         }
@@ -100,8 +108,8 @@ export default function ProfileView() {
             setProfileMessage({ type: 'success', text: 'تم تغيير كلمة المرور بنجاح' });
             setShowPasswordSection(false);
             resetPasswordFields();
-        } catch (err: any) {
-            setPasswordError(err.response?.data?.message || 'فشل التغيير');
+        } catch (error) {
+            setPasswordError(getErrorMessage(error, 'فشل التغيير'));
         } finally {
             setIsPasswordUpdating(false);
         }
@@ -111,23 +119,11 @@ export default function ProfileView() {
         setIsPasswordUpdating(true);
         setPasswordError('');
         try {
-            console.log('Sending reset code to:', email);
             await authApi.sendResetCode(email);
-            setOtpTimer(300); // 5 minutes
-            setOtpStep(2); // Move to Step 2: Verify Code
-
-            const interval = setInterval(() => {
-                setOtpTimer((prev) => {
-                    if (prev <= 1) {
-                        clearInterval(interval);
-                        return 0;
-                    }
-                    return prev - 1;
-                });
-            }, 1000);
-        } catch (err: any) {
-            console.error('Failed to send reset code:', err);
-            setPasswordError(err.response?.data?.message || 'فشل إرسال الكود. تأكد من بريدك الإلكتروني.');
+            setOtpTimer(300); // 5 minutes, counted down by the effect above
+            setOtpStep(2);
+        } catch (error) {
+            setPasswordError(getErrorMessage(error, 'فشل إرسال الكود. تأكد من بريدك الإلكتروني.'));
         } finally {
             setIsPasswordUpdating(false);
         }
@@ -140,8 +136,8 @@ export default function ProfileView() {
         try {
             await authApi.verifyResetCode(email, fullCode);
             setOtpStep(3); // Move to Step 3: New Password
-        } catch (err: any) {
-            setPasswordError(err.response?.data?.message || 'كود التحقق غير صحيح أو انتهت صلاحيته');
+        } catch (error) {
+            setPasswordError(getErrorMessage(error, 'كود التحقق غير صحيح أو انتهت صلاحيته'));
         } finally {
             setIsPasswordUpdating(false);
         }
@@ -166,8 +162,8 @@ export default function ProfileView() {
             setIsForgotMode(false);
             setShowPasswordSection(false);
             resetPasswordFields();
-        } catch (err: any) {
-            setPasswordError(err.response?.data?.message || 'فشل إعادة التعيين');
+        } catch (error) {
+            setPasswordError(getErrorMessage(error, 'فشل إعادة التعيين'));
         } finally {
             setIsPasswordUpdating(false);
         }
@@ -179,6 +175,7 @@ export default function ProfileView() {
         setConfirmPassword('');
         setOtpArray(['', '', '', '', '', '']);
         setOtpStep(1);
+        setOtpTimer(0);
     };
 
     return (
@@ -377,9 +374,7 @@ export default function ProfileView() {
                                                         </div>
 
                                                         <p className={`mt-3 text-sm font-bold ${otpTimer > 0 ? 'text-gray-500' : 'text-red-500'}`}>
-                                                            {otpTimer > 0
-                                                                ? `صلاحية الكود: ${Math.floor(otpTimer / 60)}:${(otpTimer % 60).toString().padStart(2, '0')}`
-                                                                : 'انتهت صلاحية الكود!'}
+                                                            {otpTimer > 0 ? `صلاحية الكود: ${formatCountdown(otpTimer)}` : 'انتهت صلاحية الكود!'}
                                                         </p>
                                                     </div>
                                                     {passwordError && (

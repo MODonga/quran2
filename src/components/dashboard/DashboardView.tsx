@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { useDashboardStore } from '@/store/dashboard.store';
 import StatCard from '@/components/dashboard/StatCard';
@@ -126,7 +126,7 @@ export default function DashboardView() {
                         {/* CTA Section */}
                         {!isLoading && (
                             <div className="mt-8">
-                                <StartSessionButton />
+                                <StartSessionButton hasPendingReviews={stats?.has_pending_reviews} />
                                 <p className="text-center text-xs text-gray-400 dark:text-gray-500 mt-3 font-ui">
                                     سيتم بدء جلسة جديدة بناءً على خطتك الحالية
                                 </p>

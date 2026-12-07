@@ -110,7 +110,7 @@ export default function StatsView() {
                         <div className="mt-12 bg-gray-900 border border-gray-800 rounded-3xl p-8 text-center text-white relative overflow-hidden group">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-32 -mt-32 group-hover:bg-primary/20 transition-all duration-700"></div>
                             <div className="relative z-10">
-                                <h2 className="text-2xl font-bold font-ui mb-4">"خياركم من تعلم القرآن وعلمه"</h2>
+                                <h2 className="text-2xl font-bold font-ui mb-4">«خياركم من تعلم القرآن وعلمه»</h2>
                                 <p className="text-gray-400 font-ui mb-8 max-w-2xl mx-auto text-sm leading-relaxed">
                                     كل آية تحفظها هي خطوة نحو علاقة أعمق مع كتاب الله. استمر في جهودك فخير العمل أدومه وإن قل.
                                 </p>

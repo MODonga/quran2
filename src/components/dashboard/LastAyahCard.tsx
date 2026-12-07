@@ -23,7 +23,7 @@ export default function LastAyahCard({ surah, ayahText, ayahNumber }: LastAyahCa
             </div>
 
             <div className="text-center py-8">
-                <p className="font-quran text-2xl md:text-3xl text-gray-800 dark:text-gray-100 leading-[2] dir-rtl">
+                <p dir="rtl" className="font-quran text-2xl md:text-3xl text-gray-800 dark:text-gray-100 leading-[2]">
                     {ayahText}
                 </p>
                 <div className="mt-6 flex justify-center">

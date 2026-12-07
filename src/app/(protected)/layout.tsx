@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+
 import { useAuthStore } from '@/store/auth.store';
+import { useIsClient } from '@/lib/useIsClient';
 
 export default function ProtectedLayout({
     children,
@@ -10,21 +12,16 @@ export default function ProtectedLayout({
     children: React.ReactNode;
 }) {
     const router = useRouter();
-    const { isAuthenticated, initialize } = useAuthStore();
-    const [hydrated, setHydrated] = useState(false);
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const isClient = useIsClient();
 
     useEffect(() => {
-        initialize();
-        setHydrated(true);
-    }, [initialize]);
-
-    useEffect(() => {
-        if (hydrated && !isAuthenticated) {
-            router.push('/login');
+        if (isClient && !isAuthenticated) {
+            router.replace('/login');
         }
-    }, [isAuthenticated, hydrated, router]);
+    }, [isClient, isAuthenticated, router]);
 
-    if (!hydrated || !isAuthenticated) {
+    if (!isClient || !isAuthenticated) {
         return <div className="flex h-screen items-center justify-center font-ui">جاري التحميل...</div>;
     }
 

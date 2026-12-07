@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { audioApi, Reciter } from '@/lib/audio.api';
+
+import { audioApi, type Reciter } from '@/lib/audio.api';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 interface AudioState {
     reciters: Reciter[];
@@ -28,18 +30,17 @@ export const useAudioStore = create<AudioState>()(
             error: null,
 
             fetchReciters: async () => {
-                // Always fetch to ensure we have the latest list from DB
-                // if (get().reciters.length > 0) return; 
+                // Always re-read the list so a persisted reciter cannot go stale.
                 set({ isLoading: true });
                 try {
                     const reciters = await audioApi.getReciters();
                     set({
                         reciters,
-                        currentReciter: get().currentReciter || reciters[0] || null,
-                        isLoading: false
+                        currentReciter: get().currentReciter ?? reciters[0] ?? null,
+                        isLoading: false,
                     });
                 } catch (error) {
-                    set({ error: 'فشل في تحميل قائمة القراء', isLoading: false });
+                    set({ error: getErrorMessage(error, 'فشل في تحميل قائمة القراء'), isLoading: false });
                 }
             },
 
@@ -54,7 +55,7 @@ export const useAudioStore = create<AudioState>()(
                     const { url } = await audioApi.getRecitation(surahId, ayahNumber, reciterId);
                     set({ audioUrl: url, isLoading: false });
                 } catch (error) {
-                    set({ error: 'فشل في تحميل التسجيل الصوتي', isLoading: false });
+                    set({ error: getErrorMessage(error, 'فشل في تحميل التسجيل الصوتي'), isLoading: false });
                 }
             },
 
@@ -64,7 +65,7 @@ export const useAudioStore = create<AudioState>()(
 
             reset: () => {
                 set({ audioUrl: null, isPlaying: false, error: null });
-            }
+            },
         }),
         {
             name: 'audio-storage',

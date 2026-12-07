@@ -1,18 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+
 import { useAuthStore } from '@/store/auth.store';
-import { useEffect, useState } from 'react';
+import { useIsClient } from '@/lib/useIsClient';
 
 export default function HomeActions() {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-    const [mounted, setMounted] = useState(false);
+    const isClient = useIsClient();
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) {
+    if (!isClient) {
         return (
             <div className="flex gap-4 flex-col sm:flex-row w-full max-w-xs sm:max-w-none justify-center opacity-0">
                 <div className="px-8 py-4 rounded-xl font-ui font-bold bg-primary text-white">ابدأ الآن</div>

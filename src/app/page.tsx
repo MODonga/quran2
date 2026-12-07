@@ -1,5 +1,4 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
 import HomeActions from '@/components/home/HomeActions';
 
 export const metadata: Metadata = {
@@ -25,10 +24,10 @@ export default function Home() {
 
         {/* Ayah with Scheherazade New font */}
         <div className="space-y-4">
-          <p className="text-quran text-primary">
+          <p className="font-quran text-3xl text-primary">
             بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
           </p>
-          <p className="text-quran leading-loose">
+          <p className="font-quran text-2xl leading-loose">
             وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ
           </p>
           <p className="font-ui text-sm text-gray-400 dark:text-gray-500">سورة القمر - آية 17</p>

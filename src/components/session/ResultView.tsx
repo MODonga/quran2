@@ -1,26 +1,27 @@
+'use client';
+
 import { useRouter } from 'next/navigation';
+
 import { useSessionStore } from '@/store/session.store';
+import { percentage } from '@/lib/quiz';
 
 export default function ResultView() {
     const router = useRouter();
-    const {
-        score,
-        questions,
-        quizSuccess,
-        retryQuiz,
-        continueSession,
-        isLoading,
-        currentAyah
-    } = useSessionStore();
-
-    const percentage = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+    const { score, questions, quizSuccess, retryQuiz, continueSession, isLoading, currentAyah } = useSessionStore();
+    const result = percentage(score, questions.length);
 
     return (
         <div className="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden text-center transition-colors">
-            <div className={`h-2 w-full ${quizSuccess ? 'bg-green-500' : 'bg-red-500'}`}></div>
+            <div className={`h-2 w-full ${quizSuccess ? 'bg-green-500' : 'bg-red-500'}`} />
 
             <div className="p-8 md:p-12">
-                <div className={`w-24 h-24 mx-auto mb-6 rounded-full flex items-center justify-center text-4xl shadow-inner ${quizSuccess ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-emerald-400' : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'}`}>
+                <div
+                    className={`w-24 h-24 mx-auto mb-6 rounded-full flex items-center justify-center text-4xl shadow-inner ${
+                        quizSuccess
+                            ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-emerald-400'
+                            : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
+                    }`}
+                >
                     {quizSuccess ? '✅' : '❌'}
                 </div>
 
@@ -30,19 +31,20 @@ export default function ResultView() {
 
                 <p className="text-gray-500 dark:text-gray-400 font-ui mb-8">
                     {quizSuccess
-                        ? `لقد أكملت حفظ الآية رقم ${currentAyah?.ayah_number} من سورة ${currentAyah?.surah_name} بنجاح.`
-                        : 'درجتك في الاختبار أقل من 80%. عليك مراجعة الآية والمحاولة مرة أخرى.'
-                    }
+                        ? `لقد أكملت حفظ الآية رقم ${currentAyah?.ayah_number ?? ''} من سورة ${currentAyah?.surah_name ?? ''} بنجاح.`
+                        : 'درجتك في الاختبار أقل من 80%. عليك مراجعة الآية والمحاولة مرة أخرى.'}
                 </p>
 
                 <div className="flex justify-center items-center gap-8 mb-12">
                     <div>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">{percentage}%</div>
+                        <div className="text-4xl font-bold text-gray-900 dark:text-white">{result}%</div>
                         <div className="text-xs text-gray-400 dark:text-gray-500 font-ui uppercase tracking-wider">نسبة النجاح</div>
                     </div>
-                    <div className="w-px h-12 bg-gray-100 dark:bg-gray-700"></div>
+                    <div className="w-px h-12 bg-gray-100 dark:bg-gray-700" />
                     <div>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">{score}/{questions.length}</div>
+                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
+                            {score}/{questions.length}
+                        </div>
                         <div className="text-xs text-gray-400 dark:text-gray-500 font-ui uppercase tracking-wider">الإجابات الصحيحة</div>
                     </div>
                 </div>
@@ -50,7 +52,7 @@ export default function ResultView() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     {quizSuccess ? (
                         <button
-                            onClick={continueSession}
+                            onClick={() => void continueSession()}
                             disabled={isLoading}
                             className="flex-1 px-8 py-4 bg-primary text-white rounded-xl font-bold font-ui hover:bg-emerald-700 transition-all shadow-lg shadow-primary/20"
                         >

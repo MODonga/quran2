@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { authApi } from '@/lib/auth.api';
 import { useAuthStore } from '@/store/auth.store';
-import { getErrorMessage } from '@/lib/errorHelper';
+import { getErrorMessage, getErrorStatus } from '@/lib/errorHelper';
+import { formatCountdown } from '@/lib/quiz';
 
 export default function LoginView() {
     const router = useRouter();
@@ -52,13 +53,14 @@ export default function LoginView() {
 
     const handleOtpChange = (index: number, value: string) => {
         if (!/^\d*$/.test(value)) return;
-        const firstEmptyIndex = otpArray.findIndex(digit => !digit);
-        const targetIndex = (firstEmptyIndex !== -1 && firstEmptyIndex < index) ? firstEmptyIndex : index;
-        const newArray = [...otpArray];
-        newArray[targetIndex] = value.slice(-1);
-        setOtpArray(newArray);
-        if (value && targetIndex < 5) {
-            document.getElementById(`otp-${targetIndex + 1}`)?.focus();
+        const digit = value.slice(-1);
+        setOtpArray((previous) => {
+            const next = [...previous];
+            next[index] = digit;
+            return next;
+        });
+        if (digit && index < 5) {
+            document.getElementById(`otp-${index + 1}`)?.focus();
         }
     };
 
@@ -87,8 +89,8 @@ export default function LoginView() {
             await authApi.sendResetCode(email);
             setOtpStep(2);
             setOtpTimer(300); // 5 minutes
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'البريد الإلكتروني غير مسجل');
+        } catch (error) {
+            setError(getErrorMessage(error, 'البريد الإلكتروني غير مسجل'));
         } finally {
             setLoading(false);
         }
@@ -100,8 +102,8 @@ export default function LoginView() {
         try {
             await authApi.verifyResetCode(email, otpArray.join(''));
             setOtpStep(3);
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'كود غير صحيح أو منتهي الصلاحية');
+        } catch (error) {
+            setError(getErrorMessage(error, 'كود غير صحيح أو منتهي الصلاحية'));
         } finally {
             setLoading(false);
         }
@@ -124,8 +126,8 @@ export default function LoginView() {
             });
             alert('تم تغيير كلمة المرور بنجاح، يمكنك الآن الدخول');
             resetForgotState();
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'حدث خطأ أثناء تغيير كلمة المرور');
+        } catch (error) {
+            setError(getErrorMessage(error, 'حدث خطأ أثناء تغيير كلمة المرور'));
         } finally {
             setLoading(false);
         }
@@ -147,11 +149,11 @@ export default function LoginView() {
             } else {
                 setError('استجابة غير متوقعة من السيرفر');
             }
-        } catch (err: any) {
-            if (err.response?.status === 401) {
+        } catch (error) {
+            if (getErrorStatus(error) === 401) {
                 setError('البريد الإلكتروني أو كلمة المرور غير صحيحة');
             } else {
-                setError(getErrorMessage(err, 'حدث خطأ أثناء تسجيل الدخول'));
+                setError(getErrorMessage(error, 'حدث خطأ أثناء تسجيل الدخول'));
             }
         } finally {
             setLoading(false);
@@ -276,9 +278,7 @@ export default function LoginView() {
                                 </div>
 
                                 <p className={`text-sm font-bold ${otpTimer > 0 ? 'text-gray-500' : 'text-red-500'}`}>
-                                    {otpTimer > 0
-                                        ? `صلاحية الكود: ${Math.floor(otpTimer / 60)}:${(otpTimer % 60).toString().padStart(2, '0')}`
-                                        : 'انتهت صلاحية الكود!'}
+                                    {otpTimer > 0 ? `صلاحية الكود: ${formatCountdown(otpTimer)}` : 'انتهت صلاحية الكود!'}
                                 </p>
 
                                 {error && <div className="text-red-500 text-sm font-bold px-4 py-2 bg-red-50 rounded-lg">{error}</div>}
