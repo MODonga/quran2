@@ -2,14 +2,14 @@ import axios from 'axios';
 
 const FALLBACK_API_URL = 'http://localhost:8000/api';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || FALLBACK_API_URL;
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
 
-if (!process.env.NEXT_PUBLIC_API_URL && typeof window !== 'undefined') {
-    console.warn(
-        `NEXT_PUBLIC_API_URL is not set. Falling back to ${FALLBACK_API_URL}. ` +
-        'Set it in .env.local (see .env.example) to reach your Laravel backend.'
-    );
+if (!configuredApiUrl && process.env.NODE_ENV === 'production') {
+    // Fail closed: a production bundle must never guess which API host to talk to.
+    throw new Error('NEXT_PUBLIC_API_URL must be set for a production build.');
 }
+
+const API_URL = configuredApiUrl || FALLBACK_API_URL;
 
 export const axiosInstance = axios.create({
     baseURL: API_URL,
