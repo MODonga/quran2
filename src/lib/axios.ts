@@ -53,7 +53,8 @@ axiosInstance.interceptors.response.use(
                 window.alert('انتهت صلاحية الجلسة أو تم حذف الحساب. يرجى تسجيل الدخول مرة أخرى.');
                 window.localStorage.removeItem('token');
                 window.localStorage.removeItem('user');
-                window.location.href = '/login';
+                // Full reload so every store drops the stale session.
+                window.location.assign(new URL('/login', window.location.origin).toString());
             }
         }
 

@@ -34,9 +34,18 @@ export interface QuizQuestion {
 }
 
 export interface QuizSubmissionResponse {
+    status?: string;
     correct: boolean;
     feedback?: string;
+    /** Text of the right answer; the backend sends it instead of `correct_option`. */
     correct_answer?: string;
+}
+
+/** What a question shows after grading. */
+export interface AnswerResult {
+    correct: boolean;
+    feedback?: string;
+    correctAnswer?: string;
 }
 
 export const sessionApi = {

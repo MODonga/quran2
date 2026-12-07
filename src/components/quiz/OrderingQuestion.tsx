@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { QuizOption, QuizQuestion } from '@/lib/session.api';
+import type { AnswerResult, QuizOption, QuizQuestion } from '@/lib/session.api';
 import { optionText, orderingAnswer } from '@/lib/quiz';
 import AnswerFeedback from './AnswerFeedback';
 
@@ -11,7 +11,7 @@ interface OrderingQuestionProps {
     /** Sends the chosen order as ayah ids (or option indexes for legacy payloads). */
     onAnswer: (answer: number[]) => void;
     isSubmitting: boolean;
-    result: { correct: boolean; feedback?: string } | null;
+    result: AnswerResult | null;
 }
 
 export default function OrderingQuestion({ question, onAnswer, isSubmitting, result }: OrderingQuestionProps) {

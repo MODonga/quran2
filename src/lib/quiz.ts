@@ -1,4 +1,4 @@
-import type { QuizOption } from './session.api';
+import type { QuizOption, QuizQuestion } from './session.api';
 
 /** Quiz and session maths shared by the stores and the views. No React, so it stays unit-testable. */
 
@@ -48,4 +48,15 @@ export function optionAyahId(option: string | QuizOption): number | undefined {
 /** Payload for an ordering answer: ayah ids when available, otherwise option indexes. */
 export function orderingAnswer(options: Array<string | QuizOption>, order: number[]): number[] {
     return order.map((index) => optionAyahId(options[index] ?? '') ?? index);
+}
+
+/**
+ * Whether an option is the right answer. The API sends either `correct_option`
+ * (index) or, more often, only `correct_answer` (text) on the submit response.
+ */
+export function isCorrectOption(question: QuizQuestion, index: number, correctAnswer?: string): boolean {
+    if (typeof question.correct_option === 'number') return index === question.correct_option;
+    const option = question.options?.[index];
+    if (option === undefined || !correctAnswer) return false;
+    return optionText(option).trim() === correctAnswer.trim();
 }

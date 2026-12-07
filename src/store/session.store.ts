@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { sessionApi, type Ayah, type QuizQuestion } from '@/lib/session.api';
+import { sessionApi, type AnswerResult, type Ayah, type QuizQuestion } from '@/lib/session.api';
 import { getErrorMessage, getValidationError } from '@/lib/errorHelper';
 import { isQuizPassed } from '@/lib/quiz';
 
@@ -19,7 +19,7 @@ interface SessionState {
     questions: QuizQuestion[];
     currentQuestionIndex: number;
     isSubmittingAnswer: boolean;
-    lastAnswerResult: { correct: boolean; feedback?: string } | null;
+    lastAnswerResult: AnswerResult | null;
     score: number;
     quizSuccess: boolean;
 
@@ -142,7 +142,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
             const result = await sessionApi.submitAnswer(currentQuestion.id, answer);
             set({
                 isSubmittingAnswer: false,
-                lastAnswerResult: { correct: result.correct, feedback: result.feedback },
+                lastAnswerResult: {
+                    correct: result.correct,
+                    feedback: result.feedback,
+                    correctAnswer: result.correct_answer,
+                },
                 score: result.correct ? score + 1 : score,
             });
         } catch (error) {

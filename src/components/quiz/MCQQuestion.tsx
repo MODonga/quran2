@@ -3,7 +3,8 @@
 import { useState } from 'react';
 
 import type { QuizOption, QuizQuestion } from '@/lib/session.api';
-import { optionAyahId, optionText } from '@/lib/quiz';
+import { isCorrectOption, optionAyahId, optionText } from '@/lib/quiz';
+import type { AnswerResult } from '@/lib/session.api';
 import AnswerFeedback from './AnswerFeedback';
 
 interface MCQQuestionProps {
@@ -11,7 +12,7 @@ interface MCQQuestionProps {
     /** Sends the chosen option's ayah id (or its index for legacy string options). */
     onAnswer: (answer: number) => void;
     isSubmitting: boolean;
-    result: { correct: boolean; feedback?: string } | null;
+    result: AnswerResult | null;
 }
 
 export default function MCQQuestion({ question, onAnswer, isSubmitting, result }: MCQQuestionProps) {
@@ -24,12 +25,14 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
         onAnswer(optionAyahId(option) ?? selectedOption);
     };
 
+    const correctOption = (index: number) => isCorrectOption(question, index, result?.correctAnswer);
+
     const getOptionClass = (index: number) => {
         const baseClass =
             'w-full p-4 rounded-lg border-2 text-right transition-all duration-200 flex items-center justify-between ';
 
         if (result) {
-            if (index === question.correct_option) {
+            if (correctOption(index)) {
                 return baseClass + 'bg-green-50 dark:bg-green-900/10 border-green-500 text-green-700 dark:text-emerald-400';
             }
             if (index === selectedOption && !result.correct) {
@@ -67,7 +70,7 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
                     >
                         <span className="font-quran text-lg">{optionText(option)}</span>
                         {selectedOption === index && !result && <div className="w-4 h-4 rounded-full bg-primary" />}
-                        {result && index === question.correct_option && (
+                        {result && correctOption(index) && (
                             <span className="text-green-600 dark:text-emerald-400">✅</span>
                         )}
                         {result && index === selectedOption && !result.correct && (

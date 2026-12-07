@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { QuizQuestion } from '@/lib/session.api';
+import type { AnswerResult, QuizQuestion } from '@/lib/session.api';
 import AnswerFeedback from './AnswerFeedback';
 
 interface CompleteQuestionProps {
@@ -10,7 +10,7 @@ interface CompleteQuestionProps {
     /** Sends the typed completion text. */
     onAnswer: (answer: string) => void;
     isSubmitting: boolean;
-    result: { correct: boolean; feedback?: string } | null;
+    result: AnswerResult | null;
 }
 
 export default function CompleteQuestion({ question, onAnswer, isSubmitting, result }: CompleteQuestionProps) {

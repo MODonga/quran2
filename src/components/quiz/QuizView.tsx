@@ -1,6 +1,6 @@
 'use client';
 
-import type { QuizAnswer, QuizQuestion } from '@/lib/session.api';
+import type { AnswerResult, QuizAnswer, QuizQuestion } from '@/lib/session.api';
 import CompleteQuestion from './CompleteQuestion';
 import MCQQuestion from './MCQQuestion';
 import OrderingQuestion from './OrderingQuestion';
@@ -10,7 +10,7 @@ interface QuizViewProps {
     currentIndex: number;
     onAnswer: (answer: QuizAnswer) => void;
     isSubmitting: boolean;
-    lastResult: { correct: boolean; feedback?: string } | null;
+    lastResult: AnswerResult | null;
     onNext: () => void;
     loading?: boolean;
 }

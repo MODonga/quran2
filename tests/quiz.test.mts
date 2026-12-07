@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
     QUIZ_PASS_THRESHOLD,
     formatCountdown,
+    isCorrectOption,
     isQuizPassed,
     paginationWindow,
     percentage,
@@ -43,4 +44,26 @@ test('pagination window stays inside the page range', () => {
     assert.deepEqual(paginationWindow(12, 12), [8, 9, 10, 11, 12]);
     assert.deepEqual(paginationWindow(0, 12), [1, 2, 3, 4, 5]);
     assert.deepEqual(paginationWindow(1, 0), []);
+});
+
+test('marks the right option from either correct_option or correct_answer', () => {
+    const question = {
+        id: 1,
+        type: 'mcq' as const,
+        question: 'أكمل الآية',
+        options: [
+            { ayah_id: 5, text: 'إِيَّاكَ نَعْبُدُ' },
+            { ayah_id: 6, text: 'بِسْمِ ٱللَّهِ' },
+        ],
+    };
+
+    // The backend sends correct_answer as text and omits correct_option.
+    assert.equal(isCorrectOption(question, 1, 'بِسْمِ ٱللَّهِ'), true);
+    assert.equal(isCorrectOption(question, 0, 'بِسْمِ ٱللَّهِ'), false);
+    assert.equal(isCorrectOption(question, 1, undefined), false);
+    assert.equal(isCorrectOption(question, 9, 'بِسْمِ ٱللَّهِ'), false);
+
+    // An explicit index wins when present.
+    assert.equal(isCorrectOption({ ...question, correct_option: 0 }, 0, 'بِسْمِ ٱللَّهِ'), true);
+    assert.equal(isCorrectOption({ ...question, correct_option: 0 }, 1, 'بِسْمِ ٱللَّهِ'), false);
 });

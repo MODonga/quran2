@@ -1,5 +1,7 @@
+import type { AnswerResult } from '@/lib/session.api';
+
 interface AnswerFeedbackProps {
-    result: { correct: boolean; feedback?: string };
+    result: AnswerResult;
 }
 
 export default function AnswerFeedback({ result }: AnswerFeedbackProps) {
