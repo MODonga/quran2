@@ -14,13 +14,20 @@ export default function ProtectedLayout({
 }) {
     const router = useRouter();
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const status = useAuthStore((state) => state.status);
+    const bootstrap = useAuthStore((state) => state.bootstrap);
     const isClient = useIsClient();
 
     useEffect(() => {
-        if (isClient && !isAuthenticated) {
+        void bootstrap();
+    }, [bootstrap]);
+
+    useEffect(() => {
+        // Only redirect once the session cookie has actually been checked.
+        if (isClient && status === 'guest') {
             router.replace('/login');
         }
-    }, [isClient, isAuthenticated, router]);
+    }, [isClient, status, router]);
 
     if (!isClient || !isAuthenticated) {
         return (

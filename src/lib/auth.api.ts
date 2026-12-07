@@ -24,10 +24,7 @@ export interface RegisterData {
 }
 
 export interface LoginResponse {
-    token?: string;
-    access_token?: string;
-    user?: AuthUser;
-    data?: { user?: AuthUser };
+    user: AuthUser;
 }
 
 export interface ProfileUpdateResponse {
@@ -50,6 +47,7 @@ export interface ResetPasswordData {
 
 export const authApi = {
     login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
+        // The session cookie is set by this response; no token is returned to the browser.
         const response = await axiosInstance.post<LoginResponse>('/login', credentials);
         return response.data;
     },
@@ -59,9 +57,14 @@ export const authApi = {
         return response.data;
     },
 
-    /** Backend returns the user object directly for `GET /profile`. */
-    getProfile: async (): Promise<AuthUser> => {
-        const response = await axiosInstance.get<AuthUser>('/profile');
+    /**
+     * Backend returns the user object directly for `GET /profile`.
+     * `silent` is for the boot-time session probe: a 401 there just means "signed out".
+     */
+    getProfile: async (options?: { silent?: boolean }): Promise<AuthUser> => {
+        const response = await axiosInstance.get<AuthUser>('/profile', {
+            silentAuth: options?.silent === true,
+        });
         return response.data;
     },
 

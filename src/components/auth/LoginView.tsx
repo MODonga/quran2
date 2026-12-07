@@ -141,11 +141,10 @@ export default function LoginView() {
 
         try {
             const response = await authApi.login({ email, password });
-            const token = response.token || response.access_token;
-            const user = response.user || response.data?.user;
+            const user = response.user;
 
-            if (token && user) {
-                login(token, user);
+            if (user) {
+                login(user);
                 router.push('/quran/dashboard');
             } else {
                 setError('استجابة غير متوقعة من السيرفر');

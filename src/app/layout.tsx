@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Amiri, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 
 import ThemeProvider from "@/components/ui/ThemeProvider";
 import SalawatReminder from "@/components/ui/SalawatReminder";
+import SessionBootstrapper from "@/components/ui/SessionBootstrapper";
 import "./globals.css";
 
 /* UI and body: geometric Arabic sans. */
@@ -43,20 +45,24 @@ export const viewport: Viewport = {
 /** Runs before first paint so a stored dark theme never flashes light. */
 const themeScript = `(function(){try{var raw=localStorage.getItem('theme-storage');var theme=raw?JSON.parse(raw).state.theme:'light';var root=document.documentElement;root.classList.toggle('dark',theme==='dark');root.style.colorScheme=theme;}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The middleware mints one nonce per request; every inline script must carry it.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
         className={`${plexArabic.variable} ${amiri.variable} ${jetbrains.variable} bg-paper text-ink font-ui antialiased`}
       >
         <ThemeProvider>
+          <SessionBootstrapper />
           {children}
           <SalawatReminder />
         </ThemeProvider>
