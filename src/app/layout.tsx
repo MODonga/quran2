@@ -1,23 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Amiri_Quran, Noto_Naskh_Arabic, Scheherazade_New } from "next/font/google";
+import { Noto_Naskh_Arabic, Scheherazade_New } from "next/font/google";
 
 import ThemeProvider from "@/components/ui/ThemeProvider";
 import SalawatReminder from "@/components/ui/SalawatReminder";
 import SessionBootstrapper from "@/components/ui/SessionBootstrapper";
 import "./globals.css";
 
-/* Qur'an text: Amiri Quran, an OFL mushaf face built for Uthmani marks. */
-const quran = Amiri_Quran({
-  variable: "--font-amiri-quran",
-  subsets: ["arabic"],
-  weight: ["400"],
-  display: "swap",
-});
-
-/* Headlines and the second link in the ayah chain. */
-const display = Scheherazade_New({
-  variable: "--font-scheherazade",
+/* Qur'an text: Scheherazade New, the Naskh the direction picked. */
+const quran = Scheherazade_New({
+  variable: "--font-quran",
   subsets: ["arabic"],
   weight: ["400", "700"],
   display: "swap",
@@ -54,17 +46,12 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html
-      lang="ar"
-      dir="rtl"
-      suppressHydrationWarning
-      className={`${quran.variable} ${display.variable} ${uiArabic.variable}`}
-    >
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className="bg-paper text-ink font-ui antialiased"
+        className={`${quran.variable} ${uiArabic.variable} bg-paper text-ink font-ui antialiased`}
       >
         <ThemeProvider>
           <SessionBootstrapper />

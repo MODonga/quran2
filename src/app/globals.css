@@ -75,10 +75,7 @@
   --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* type */
-  --font-display: var(--font-scheherazade), "Scheherazade New", Georgia, serif;
-  /* Mushaf face first, then the two Arabic families as fallbacks. */
-  --font-quran-text: var(--font-amiri-quran), var(--font-scheherazade), var(--font-ui-ar),
-    "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif;
+  --font-display: var(--font-quran), "Scheherazade New", Georgia, serif;
   --font-ui: var(--font-ui-ar), "Noto Naskh Arabic", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -372,19 +369,10 @@
   }
 
   .quran-text {
-    font-family: var(--font-quran-text);
-    font-size: 28px;
+    font-family: var(--font-display);
     line-height: 2.2;
     letter-spacing: 0;
     color: var(--ink);
-    font-feature-settings: normal;
-    text-rendering: optimizeLegibility;
-  }
-
-  @media (min-width: 768px) {
-    .quran-text {
-      font-size: 36px;
-    }
   }
 
   /* ---------- controls ---------- */
