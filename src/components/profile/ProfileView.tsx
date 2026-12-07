@@ -179,10 +179,10 @@ export default function ProfileView() {
     };
 
     const tabClass = (active: boolean) =>
-        `flex w-full items-center gap-3 rounded-[12px] border px-4 py-3 text-start font-ui text-[14px] transition-colors ${
+        `flex w-full items-center gap-3 rounded-[12px] border px-4 py-3 text-start font-ui text-[14px]  ${
             active
                 ? 'border-pine bg-pine-tint font-semibold text-ink'
-                : 'border-transparent text-ink-2 hover:bg-paper-soft hover:text-ink'
+                : 'border-transparent text-ink-2  '
         }`;
 
     return (

@@ -44,15 +44,15 @@ export default function OrderingQuestion({ question, onAnswer, isSubmitting, res
                             onClick={() => toggle(index)}
                             disabled={isSubmitting || Boolean(result)}
                             aria-pressed={chosen}
-                            className={`flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start transition-colors duration-200 ${
+                            className={`flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start   ${
                                 chosen
                                     ? 'border-pine bg-pine-tint text-ink'
-                                    : 'border-hairline-strong text-ink hover:border-pine hover:bg-paper-soft'
+                                    : 'border-hairline-strong text-ink  '
                             }`}
                         >
                             <span className="quran-text text-[20px] leading-[1.9]">{optionText(option)}</span>
                             {chosen && (
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine font-mono text-[12px] tnum text-[#FFFEF8]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine font-mono text-[12px] tnum text-surface">
                                     {position + 1}
                                 </span>
                             )}

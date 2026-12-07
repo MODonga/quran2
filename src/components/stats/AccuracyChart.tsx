@@ -31,7 +31,7 @@ export default function AccuracyChart({ percentage }: AccuracyChartProps) {
                         strokeDasharray={circumference}
                         strokeDashoffset={strokeDashoffset}
                         strokeLinecap="round"
-                        className="transition-all duration-1000 ease-out"
+                        className="  "
                     />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">

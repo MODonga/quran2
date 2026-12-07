@@ -102,7 +102,7 @@ export default function QuizView({
         <div className="card w-full overflow-hidden p-0">
             <div className="h-1 w-full bg-paper-soft">
                 <div
-                    className={`h-full transition-[width] duration-300 ease-out ${
+                    className={`h-full    ${
                         lastResult ? (lastResult.correct ? 'bg-sage' : 'bg-tomato') : 'bg-pine'
                     }`}
                     style={{ width: `${progress}%` }}

@@ -95,12 +95,12 @@ export default function AudioPlayer({ surahId, ayahNumber, autoplay = false }: A
                 onClick={() => togglePlay()}
                 disabled={isLoading || !audioUrl}
                 aria-label={isPlaying ? 'إيقاف التلاوة' : 'تشغيل التلاوة'}
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors ${
-                    isPlaying ? 'bg-pine text-[#FFFEF8]' : 'bg-surface text-pine hover:bg-pine-tint'
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full  ${
+                    isPlaying ? 'bg-pine text-surface' : 'bg-surface text-pine '
                 }`}
             >
                 {isLoading ? (
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-pine border-t-transparent" />
+                    <span className="h-5 w-5  rounded-full border-2 border-pine border-t-transparent" />
                 ) : isPlaying ? (
                     <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
                         <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />

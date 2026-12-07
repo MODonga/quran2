@@ -29,7 +29,7 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
 
     const getOptionClass = (index: number) => {
         const base =
-            'flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start transition-colors duration-200 ';
+            'flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start   ';
 
         if (result) {
             if (correctOption(index)) {
@@ -45,7 +45,7 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
             return base + 'border-pine bg-pine-tint text-ink';
         }
 
-        return base + 'border-hairline-strong text-ink hover:border-pine hover:bg-paper-soft';
+        return base + 'border-hairline-strong text-ink  ';
     };
 
     return (

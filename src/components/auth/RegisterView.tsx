@@ -44,7 +44,7 @@ export default function RegisterView() {
             title="إنشاء حساب جديد"
             subtitle="حساب واحد يفتح الجلسة اليومية والاختبارات والإحصاء."
             footer={
-                <Link href="/login" className="font-medium text-pine no-underline hover:underline">
+                <Link href="/login" className="font-medium text-pine no-underline ">
                     لديك حساب بالفعل؟ سجل دخولك
                 </Link>
             }

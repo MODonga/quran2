@@ -122,8 +122,8 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
                         <button
                             onClick={() => { setSelectedChapter(undefined); setPage(1); }}
                             aria-current={!selectedChapter ? 'true' : undefined}
-                            className={`w-full rounded-[12px] px-3 py-2.5 text-start font-ui text-[14px] transition-colors ${
-                                !selectedChapter ? 'bg-pine-tint font-semibold text-ink' : 'text-ink-2 hover:bg-paper-soft hover:text-ink'
+                            className={`w-full rounded-[12px] px-3 py-2.5 text-start font-ui text-[14px]  ${
+                                !selectedChapter ? 'bg-pine-tint font-semibold text-ink' : 'text-ink-2  '
                             }`}
                         >
                             الكل
@@ -133,8 +133,8 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
                                 key={chapter.id}
                                 onClick={() => { setSelectedChapter(chapter.id); setPage(1); }}
                                 aria-current={selectedChapter === chapter.id ? 'true' : undefined}
-                                className={`w-full rounded-[12px] px-3 py-2.5 text-start font-ui text-[14px] transition-colors ${
-                                    selectedChapter === chapter.id ? 'bg-pine-tint font-semibold text-ink' : 'text-ink-2 hover:bg-paper-soft hover:text-ink'
+                                className={`w-full rounded-[12px] px-3 py-2.5 text-start font-ui text-[14px]  ${
+                                    selectedChapter === chapter.id ? 'bg-pine-tint font-semibold text-ink' : 'text-ink-2  '
                                 }`}
                             >
                                 {chapter.name}
@@ -203,10 +203,10 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
                                 key={pageNum}
                                 onClick={() => setPage(pageNum)}
                                 aria-current={page === pageNum ? 'page' : undefined}
-                                className={`h-10 w-10 rounded-full font-mono text-[13px] tnum transition-colors ${
+                                className={`h-10 w-10 rounded-full font-mono text-[13px] tnum  ${
                                     page === pageNum
-                                        ? 'bg-pine text-[#FFFEF8]'
-                                        : 'border border-hairline-strong text-ink-2 hover:border-pine hover:text-ink'
+                                        ? 'bg-pine text-surface'
+                                        : 'border border-hairline-strong text-ink-2  '
                                 }`}
                             >
                                 {pageNum}

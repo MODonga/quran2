@@ -43,10 +43,10 @@ export default function Home() {
             منصة حفظ القرآن
           </Link>
           <nav className="hidden items-center gap-6 md:flex" aria-label="التنقل">
-            <a href="#how" className="font-ui text-sm font-medium text-ink-2 no-underline hover:text-ink">
+            <a href="#how" className="font-ui text-sm font-medium text-ink-2 no-underline ">
               كيف يعمل
             </a>
-            <a href="#why" className="font-ui text-sm font-medium text-ink-2 no-underline hover:text-ink">
+            <a href="#why" className="font-ui text-sm font-medium text-ink-2 no-underline ">
               لماذا يثبت
             </a>
           </nav>
@@ -65,22 +65,22 @@ export default function Home() {
       <section className="paper-texture">
         <div className="shell grid items-center gap-12 pb-16 pt-14 md:grid-cols-[1.05fr_0.95fr] md:gap-16 md:pb-24 md:pt-20">
           <div className="max-w-[34rem]">
-            <span className="chip chip-gold mb-6 animate-reveal-up font-ui">حفظ · مراجعة · إتقان</span>
-            <h1 className="display-xl mb-6 animate-reveal-up [animation-delay:60ms]">
+            <span className="chip chip-gold mb-6  font-ui">حفظ · مراجعة · إتقان</span>
+            <h1 className="display-xl mb-6  [animation-delay:60ms]">
               احفظ آية آية،
               <br />
               وراجع في وقتها.
             </h1>
-            <p className="body-lg mb-8 max-w-[46ch] animate-reveal-up text-ink-2 [animation-delay:120ms]">
+            <p className="body-lg mb-8 max-w-[46ch]  text-ink-2 [animation-delay:120ms]">
               منصة واحدة للجلسة اليومية، الاختبار القصير بعد كل آية، وصفحة إحصاء تُريك ما ثبت وما يحتاج مراجعة.
             </p>
-            <div className="animate-reveal-up [animation-delay:180ms]">
+            <div className=" [animation-delay:180ms]">
               <HomeActions />
             </div>
           </div>
 
           {/* Framed mockup: cream chrome bar, three dots, hairline frame. */}
-          <div className="animate-reveal-up [animation-delay:240ms]">
+          <div className=" [animation-delay:240ms]">
             <div className="overflow-hidden rounded-[20px] border border-hairline bg-surface shadow-lg">
               <div className="flex h-8 items-center gap-2 border-b border-hairline bg-paper-soft px-4">
                 <span className="h-2 w-2 rounded-full bg-[#C4736B]/70" />

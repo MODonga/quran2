@@ -169,7 +169,7 @@ export default function LoginView() {
                     : 'أدخل بريدك وكلمة المرور لمتابعة جلسة اليوم.'
             }
             footer={
-                <Link href="/register" className="font-medium text-pine no-underline hover:underline">
+                <Link href="/register" className="font-medium text-pine no-underline ">
                     ليس لديك حساب؟ سجل الآن
                 </Link>
             }
@@ -208,7 +208,7 @@ export default function LoginView() {
                         <button
                             type="button"
                             onClick={() => setIsForgotMode(true)}
-                            className="font-ui text-sm font-medium text-pine hover:underline"
+                            className="font-ui text-sm font-medium text-pine "
                         >
                             نسيت كلمة المرور؟
                         </button>

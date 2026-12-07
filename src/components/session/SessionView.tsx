@@ -123,7 +123,7 @@ export default function SessionView() {
     return (
         <div className="mx-auto flex max-w-4xl flex-col justify-center py-4">
             {currentAyah && (
-                <div className="animate-reveal-up">
+                <div className="">
                     {mode === 'review' && (
                         <ReviewNotice>
                             لديك آيات مستحقة للمراجعة. لا تبدأ حفظًا جديدًا قبل إتمام المراجعة.

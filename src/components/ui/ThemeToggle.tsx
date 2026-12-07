@@ -15,7 +15,7 @@ export default function ThemeToggle() {
     return (
         <button
             onClick={toggleTheme}
-            className="btn btn-secondary h-11 w-11 shrink-0 rounded-full p-0 text-ink-2 hover:text-ink"
+            className="btn btn-secondary h-11 w-11 shrink-0 rounded-full p-0 text-ink-2 "
             aria-label="تبديل الوضع الليلي"
             title={theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}
         >

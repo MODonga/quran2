@@ -53,7 +53,7 @@ export default function HadithQuizView({
         <div className="card w-full overflow-hidden p-0">
             <div className="h-1 w-full bg-paper-soft">
                 <div
-                    className={`h-full transition-[width] duration-300 ease-out ${
+                    className={`h-full    ${
                         lastResult ? (lastResult.correct ? 'bg-sage' : 'bg-tomato') : 'bg-pine'
                     }`}
                     style={{ width: `${progress}%` }}
@@ -124,7 +124,7 @@ function HadithMCQQuestion({ question, onAnswer, isSubmitting, result }: HadithM
 
     const getOptionClass = (index: number) => {
         const base =
-            'flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start transition-colors duration-200 ';
+            'flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start   ';
 
         if (result) {
             if (question.options[index]?.correct) {
@@ -140,7 +140,7 @@ function HadithMCQQuestion({ question, onAnswer, isSubmitting, result }: HadithM
             return base + 'border-pine bg-pine-tint text-ink';
         }
 
-        return base + 'border-hairline-strong text-ink hover:border-pine hover:bg-paper-soft';
+        return base + 'border-hairline-strong text-ink  ';
     };
 
     return (

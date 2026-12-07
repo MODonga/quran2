@@ -40,7 +40,7 @@ export default function SalawatReminder() {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed bottom-6 start-6 z-50 animate-reveal-up">
+        <div className="fixed bottom-6 start-6 z-50 ">
             <div
                 onClick={dismiss}
                 className="relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-[16px] border border-hairline bg-surface py-3 pe-10 ps-4 shadow-lg"
@@ -60,7 +60,7 @@ export default function SalawatReminder() {
                         dismissForever();
                     }}
                     aria-label="إغلاق التنبيه"
-                    className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-ink-3 hover:bg-paper-soft hover:text-ink"
+                    className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-ink-3  "
                 >
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

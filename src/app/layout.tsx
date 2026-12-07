@@ -1,33 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Amiri, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
+import { Noto_Naskh_Arabic, Scheherazade_New } from "next/font/google";
 
 import ThemeProvider from "@/components/ui/ThemeProvider";
 import SalawatReminder from "@/components/ui/SalawatReminder";
 import SessionBootstrapper from "@/components/ui/SessionBootstrapper";
 import "./globals.css";
 
-/* UI and body: geometric Arabic sans. */
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-ar",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-/* Display: Naskh serif for headlines and the Qur'an text. */
-const amiri = Amiri({
-  variable: "--font-amiri",
-  subsets: ["arabic", "latin"],
+/* Qur'an text: Scheherazade New, the Naskh the direction picked. */
+const quran = Scheherazade_New({
+  variable: "--font-quran",
+  subsets: ["arabic"],
   weight: ["400", "700"],
   display: "swap",
 });
 
-/* Labels, eyebrows, counters. */
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["500"],
+/* Interface: Noto Naskh Arabic, so the UI speaks the same calligraphic language. */
+const uiArabic = Noto_Naskh_Arabic({
+  variable: "--font-ui-ar",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -39,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#EFEAD7",
+  themeColor: "#F6EFE3",
 };
 
 /** Runs before first paint so a stored dark theme never flashes light. */
@@ -59,7 +51,7 @@ export default async function RootLayout({
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${plexArabic.variable} ${amiri.variable} ${jetbrains.variable} bg-paper text-ink font-ui antialiased`}
+        className={`${quran.variable} ${uiArabic.variable} bg-paper text-ink font-ui antialiased`}
       >
         <ThemeProvider>
           <SessionBootstrapper />

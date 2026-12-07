@@ -45,10 +45,10 @@ export default function AppNav() {
                                 href={link.href}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'relative pb-1 font-ui text-sm font-medium no-underline transition-colors',
+                                    'relative pb-1 font-ui text-sm font-medium no-underline ',
                                     active
                                         ? 'text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-ink'
-                                        : 'text-ink-2 hover:text-ink'
+                                        : 'text-ink-2 '
                                 )}
                             >
                                 {link.label}
@@ -80,10 +80,10 @@ export default function AppNav() {
                             href={link.href}
                             aria-current={active ? 'page' : undefined}
                             className={cn(
-                                'shrink-0 pb-1 font-ui text-[13px] font-medium no-underline transition-colors',
+                                'shrink-0 pb-1 font-ui text-[13px] font-medium no-underline ',
                                 active
                                     ? 'border-b border-ink text-ink'
-                                    : 'border-b border-transparent text-ink-2 hover:text-ink'
+                                    : 'border-b border-transparent text-ink-2 '
                             )}
                         >
                             {link.label}

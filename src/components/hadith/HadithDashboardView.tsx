@@ -73,7 +73,7 @@ export default function HadithDashboardView() {
                     {stats?.has_pending_reviews && (
                         <Link
                             href="/hadith/session"
-                            className="group flex items-center gap-4 rounded-[12px] border border-[rgba(155,130,78,0.45)] bg-[rgba(155,130,78,0.08)] px-5 py-4 no-underline transition-colors hover:bg-[rgba(155,130,78,0.14)]"
+                            className="group flex items-center gap-4 rounded-[12px] border border-[rgba(155,130,78,0.45)] bg-[rgba(155,130,78,0.08)] px-5 py-4 no-underline  "
                         >
                             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-gold-ink">
                                 <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24" aria-hidden>
