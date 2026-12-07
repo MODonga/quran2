@@ -82,11 +82,10 @@ export default function HadithQuizPage({ params }: { params: Promise<{ hadithId:
     // --- Loading State ---
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-                <div className="text-center space-y-4">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-                    <p className="text-gray-500 dark:text-gray-400 font-ui">جاري تحميل الاختبار...</p>
-                </div>
+            <div className="mx-auto max-w-3xl space-y-4 py-6">
+                <div className="skeleton h-4 w-28" />
+                <div className="skeleton h-24 w-full rounded-[24px]" />
+                <div className="skeleton h-64 w-full rounded-[24px]" />
             </div>
         );
     }
@@ -94,15 +93,11 @@ export default function HadithQuizPage({ params }: { params: Promise<{ hadithId:
     // --- Error State ---
     if (error) {
         return (
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
-                <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 text-center max-w-md border border-gray-100 dark:border-gray-700 shadow-sm space-y-4">
-                    <div className="text-4xl">⚠️</div>
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white font-ui">تعذّر تحميل الاختبار</h2>
-                    <p className="text-gray-500 dark:text-gray-400 font-ui text-sm">{error}</p>
-                    <button
-                        onClick={() => router.back()}
-                        className="px-6 py-2.5 bg-primary text-white rounded-xl font-bold font-ui hover:bg-emerald-700 transition-all"
-                    >
+            <div className="mx-auto max-w-md">
+                <div className="card text-center">
+                    <h2 className="h2 mb-3">تعذّر تحميل الاختبار</h2>
+                    <p className="body-sm mb-8 text-ink-2">{error}</p>
+                    <button onClick={() => router.back()} className="btn btn-primary font-ui">
                         العودة
                     </button>
                 </div>
@@ -111,44 +106,31 @@ export default function HadithQuizPage({ params }: { params: Promise<{ hadithId:
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors" dir="rtl">
-            {/* Header */}
-            <header className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 sticky top-0 z-10">
-                <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <button
-                        onClick={() => router.back()}
-                        className="flex items-center gap-2 text-gray-500 hover:text-gray-800 dark:hover:text-white transition-colors font-ui text-sm"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                        </svg>
-                        العودة
-                    </button>
-                    <div className="text-center">
-                        <h1 className="text-base font-bold text-gray-900 dark:text-white font-ui">اختبار الحفظ</h1>
-                        {hadith && (
-                            <p className="text-xs text-gray-400 dark:text-gray-500 font-ui">
-                                حديث رقم {hadith.number_in_book}
-                            </p>
-                        )}
-                    </div>
-                    <div className="w-16" /> {/* spacer */}
+        <div className="mx-auto max-w-3xl space-y-6 pb-12">
+            <div className="flex items-center justify-between gap-4">
+                <button
+                    onClick={() => router.back()}
+                    className="btn btn-ghost gap-2 font-ui"
+                >
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5m0 0l6-6m-6 6l6 6" />
+                    </svg>
+                    العودة
+                </button>
+                <div className="text-center">
+                    <p className="eyebrow-ar">اختبار الحفظ</p>
+                    {hadith && <p className="caption mt-1 tnum">حديث رقم {hadith.number_in_book}</p>}
                 </div>
-            </header>
+                <span className="w-20" aria-hidden />
+            </div>
 
-            {/* Hadith Preview */}
             {hadith && !isFinished && (
-                <div className="max-w-3xl mx-auto px-4 pt-6">
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 mb-6 shadow-sm">
-                        <p className="text-gray-700 dark:text-gray-300 leading-loose text-right" style={{ fontFamily: 'var(--font-quran, serif)', fontSize: '1.05rem' }}>
-                            {hadith.text}
-                        </p>
-                    </div>
+                <div className="rounded-[16px] border border-hairline bg-paper-soft px-5 py-6">
+                    <p className="quran-text text-[18px] leading-[2] md:text-[20px]">{hadith.text}</p>
                 </div>
             )}
 
-            {/* Quiz or Result */}
-            <div className="max-w-3xl mx-auto px-4 pb-12 flex justify-center">
+            <div className="flex justify-center">
                 {isFinished ? (
                     <HadithResultView
                         score={score}

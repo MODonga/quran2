@@ -82,100 +82,113 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
         }
     }, [bookId, selectedChapter, page]);
 
-    if (!book && !loading) return <div className="text-center p-12">الكتاب غير موجود</div>;
-
+    if (!book && !loading) {
+        return (
+            <div className="card text-center">
+                <h1 className="h2 mb-3">الكتاب غير موجود</h1>
+                <Link href="/hadith/dashboard" className="btn btn-secondary mt-4 no-underline">
+                    العودة للوحة الأحاديث
+                </Link>
+            </div>
+        );
+    }
 
     return (
-        <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors" dir="rtl">
-            {/* Toast Notifications */}
-            <div className="fixed top-4 right-4 z-50 space-y-2 pointer-events-none">
+        <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+            {/* Toasts */}
+            <div className="pointer-events-none fixed bottom-6 start-6 z-50 space-y-2">
                 {toasts.map(toast => (
                     <div
                         key={toast.id}
-                        className={`px-5 py-3 rounded-xl shadow-lg text-sm font-ui text-white flex items-center gap-2 animate-in slide-in-from-right-2 duration-300 pointer-events-auto ${
-                            toast.type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
+                        role="status"
+                        className={`pointer-events-auto flex items-center gap-2 rounded-[12px] border px-4 py-2.5 font-ui text-[13px] ${
+                            toast.type === 'success'
+                                ? 'border-[rgba(161,181,139,0.6)] bg-surface text-sage-ink'
+                                : 'border-[rgba(214,47,46,0.5)] bg-surface text-tomato'
                         }`}
                     >
-                        <span>{toast.type === 'success' ? '✓' : '✕'}</span>
                         {toast.message}
                     </div>
                 ))}
             </div>
-            {/* Chapters Sidebar */}
-            <aside className="w-full md:w-80 bg-white dark:bg-gray-800 border-l border-gray-100 dark:border-gray-700 p-6 overflow-y-auto max-h-screen sticky top-0">
-                <Link href="/hadith/dashboard" className="text-primary font-bold mb-8 block hover:underline">
-                    ← العودة للمكتبة
-                </Link>
 
-                <h2 className="text-xl font-ui font-bold text-foreground mb-6">الأبواب</h2>
-
-                <div className="space-y-2">
-                    <button
-                        onClick={() => { setSelectedChapter(undefined); setPage(1); }}
-                        className={`w-full text-right px-4 py-3 rounded-xl transition-all ${!selectedChapter ? 'bg-primary text-white shadow-md' : 'hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'}`}
-                    >
-                        الكل
-                    </button>
-                    {chapters.map((chapter) => (
+            <aside className="h-fit md:sticky md:top-20">
+                <div className="card p-3">
+                    <Link href="/hadith/dashboard" className="btn btn-ghost mb-2 w-full justify-start no-underline">
+                        العودة للوحة الأحاديث
+                    </Link>
+                    <p className="col-head px-2 pt-2">الأبواب</p>
+                    <div className="space-y-1">
                         <button
-                            key={chapter.id}
-                            onClick={() => { setSelectedChapter(chapter.id); setPage(1); }}
-                            className={`w-full text-right px-4 py-3 rounded-xl transition-all ${selectedChapter === chapter.id ? 'bg-primary text-white shadow-md' : 'hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'}`}
+                            onClick={() => { setSelectedChapter(undefined); setPage(1); }}
+                            aria-current={!selectedChapter ? 'true' : undefined}
+                            className={`w-full rounded-[12px] px-3 py-2.5 text-start font-ui text-[14px] transition-colors ${
+                                !selectedChapter ? 'bg-pine-tint font-semibold text-ink' : 'text-ink-2 hover:bg-paper-soft hover:text-ink'
+                            }`}
                         >
-                            {chapter.name}
+                            الكل
                         </button>
-                    ))}
+                        {chapters.map((chapter) => (
+                            <button
+                                key={chapter.id}
+                                onClick={() => { setSelectedChapter(chapter.id); setPage(1); }}
+                                aria-current={selectedChapter === chapter.id ? 'true' : undefined}
+                                className={`w-full rounded-[12px] px-3 py-2.5 text-start font-ui text-[14px] transition-colors ${
+                                    selectedChapter === chapter.id ? 'bg-pine-tint font-semibold text-ink' : 'text-ink-2 hover:bg-paper-soft hover:text-ink'
+                                }`}
+                            >
+                                {chapter.name}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </aside>
 
-            {/* Main Content Area */}
-            <main className="flex-1 p-6 md:p-12 space-y-12">
-                <header className="space-y-4">
-                    <h1 className="text-3xl text-primary md:text-4xl">{book?.name}</h1>
-                    <p className="text-gray-400 dark:text-gray-500">{book?.author}</p>
+            <main className="space-y-6">
+                <header>
+                    <p className="eyebrow-ar mb-2">الكتاب</p>
+                    <h1 className="h1">{book?.name}</h1>
+                    <p className="body-sm mt-1">{book?.author}</p>
                 </header>
 
-                <div className="space-y-8">
+                <div className="space-y-4">
                     {loading ? (
-                        <div className="flex justify-center py-20">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                        <div className="space-y-4">
+                            <div className="skeleton h-40 w-full rounded-[24px]" />
+                            <div className="skeleton h-40 w-full rounded-[24px]" />
+                        </div>
+                    ) : hadiths.length === 0 ? (
+                        <div className="card text-center">
+                            <h2 className="h2 mb-2">لا أحاديث في هذا الباب</h2>
+                            <p className="body-sm text-ink-2">اختر بابًا آخر من القائمة.</p>
                         </div>
                     ) : (
                         hadiths.map((hadith) => (
-                            <article
-                                key={hadith.id}
-                                className="bg-white dark:bg-gray-800 p-8 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-6 group hover:shadow-md transition-all"
-                            >
-                                <div className="flex justify-between items-center border-b border-gray-50 dark:border-gray-700 pb-4">
-                                    <span className="text-primary font-bold">حديث رقم {hadith.number_in_book}</span>
-                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${hadith.grade?.includes('صحيح') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}`}>
+                            <article key={hadith.id} className="card">
+                                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+                                    <span className="font-mono text-[11px] tracking-[0.14em] text-ink-3">
+                                        HADITH <span className="tnum">{hadith.number_in_book}</span>
+                                    </span>
+                                    <span className={`chip ${hadith.grade?.includes('صحيح') ? 'chip-sage' : 'chip-gold'}`}>
                                         {hadith.grade}
                                     </span>
                                 </div>
 
-                                <p className="font-quran text-2xl leading-loose text-foreground">
-                                    {hadith.text}
-                                </p>
+                                <p className="quran-text text-[20px] leading-[2] md:text-[24px]">{hadith.text}</p>
 
-                                <div className="flex gap-4 pt-4 border-t border-gray-50 dark:border-gray-700">
+                                <div className="mt-5 flex flex-col gap-3 border-t border-hairline pt-4 sm:flex-row">
                                     <button
                                         onClick={() => router.push(`/hadith/quiz/${hadith.id}`)}
-                                        className="bg-primary text-white px-6 py-2 rounded-xl font-ui text-sm hover:bg-emerald-700 transition-all flex-1 flex items-center justify-center gap-2"
+                                        className="btn btn-primary flex-1 font-ui"
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
                                         اختبر حفظك
                                     </button>
                                     <button
                                         onClick={() => handleAddReview(hadith.id)}
                                         disabled={addingReview === hadith.id}
-                                        className="bg-white dark:bg-gray-800 text-primary border border-primary/20 px-6 py-2 rounded-xl font-ui text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-all flex-1 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                                        className="btn btn-secondary flex-1 font-ui"
                                     >
-                                        {addingReview === hadith.id ? (
-                                            <svg className="animate-spin h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                                        ) : (
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-                                        )}
-                                        أضف للمراجعة
+                                        {addingReview === hadith.id ? 'جاري الإضافة…' : 'أضف للمراجعة'}
                                     </button>
                                 </div>
                             </article>
@@ -183,14 +196,18 @@ export default function HadithBookPage({ params }: { params: Promise<{ bookId: s
                     )}
                 </div>
 
-                {/* Pagination */}
                 {!loading && totalPages > 1 && (
-                    <div className="flex justify-center gap-2 pt-12">
+                    <div className="flex justify-center gap-2 pt-4">
                         {paginationWindow(page, totalPages).map((pageNum) => (
                             <button
                                 key={pageNum}
                                 onClick={() => setPage(pageNum)}
-                                className={`w-10 h-10 rounded-full font-bold transition-all ${page === pageNum ? 'bg-primary text-white scale-110' : 'bg-white dark:bg-gray-800 text-gray-500 border border-gray-100 dark:border-gray-700 hover:border-primary'}`}
+                                aria-current={page === pageNum ? 'page' : undefined}
+                                className={`h-10 w-10 rounded-full font-mono text-[13px] tnum transition-colors ${
+                                    page === pageNum
+                                        ? 'bg-pine text-[#FFFEF8]'
+                                        : 'border border-hairline-strong text-ink-2 hover:border-pine hover:text-ink'
+                                }`}
                             >
                                 {pageNum}
                             </button>

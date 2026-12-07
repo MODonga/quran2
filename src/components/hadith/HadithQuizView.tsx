@@ -29,16 +29,20 @@ export default function HadithQuizView({
 
     if (loading && questions.length === 0) {
         return (
-            <div className="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-2xl p-12 text-center animate-pulse font-ui text-gray-400 dark:text-gray-500">
-                جاري تحميل الأسئلة...
+            <div className="card w-full space-y-4">
+                <div className="skeleton h-3 w-24" />
+                <div className="skeleton h-6 w-2/3" />
+                <div className="skeleton h-14 w-full" />
+                <div className="skeleton h-14 w-full" />
             </div>
         );
     }
 
     if (!currentQuestion) {
         return (
-            <div className="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-2xl p-12 text-center font-ui text-gray-500 dark:text-gray-400">
-                لا توجد أسئلة متاحة لهذه الجلسة.
+            <div className="card w-full text-center">
+                <h2 className="h2 mb-3">لا توجد أسئلة لهذه الجلسة</h2>
+                <p className="body-sm text-ink-2">ارجع إلى لوحة الأحاديث وابدأ جلسة جديدة.</p>
             </div>
         );
     }
@@ -46,24 +50,25 @@ export default function HadithQuizView({
     const hasOptions = Array.isArray(currentQuestion.options) && currentQuestion.options.length > 0;
 
     return (
-        <div className="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors">
-            <div className="w-full h-2 bg-gray-100 dark:bg-gray-700">
+        <div className="card w-full overflow-hidden p-0">
+            <div className="h-1 w-full bg-paper-soft">
                 <div
-                    className={`h-full transition-all duration-300 ease-out ${
-                        lastResult ? (lastResult.correct ? 'bg-green-500' : 'bg-red-500') : 'bg-primary'
+                    className={`h-full transition-[width] duration-300 ease-out ${
+                        lastResult ? (lastResult.correct ? 'bg-sage' : 'bg-tomato') : 'bg-pine'
                     }`}
                     style={{ width: `${progress}%` }}
                 />
             </div>
 
             <div className="p-6 md:p-8">
-                <div className="flex justify-between items-center mb-8">
-                    <span className="text-sm font-ui text-gray-500 dark:text-gray-400">
-                        سؤال {currentIndex + 1} من {questions.length}
+                <div className="mb-8 flex items-center justify-between">
+                    <span className="font-mono text-[11px] tracking-[0.14em] text-ink-3">
+                        QUESTION {String(currentIndex + 1).padStart(2, '0')} / {String(questions.length).padStart(2, '0')}
                     </span>
+                    <span className="caption tnum">{currentIndex + 1} من {questions.length}</span>
                 </div>
 
-                <div className="min-h-[300px]">
+                <div className="min-h-[280px]">
                     {hasOptions ? (
                         <HadithMCQQuestion
                             key={currentIndex}
@@ -75,16 +80,11 @@ export default function HadithQuizView({
                     ) : (
                         // Types without options (e.g. `completion`) have no UI yet; never strand the user.
                         <div className="space-y-6 text-center">
-                            <h3 className="text-xl font-bold font-ui text-gray-900 dark:text-white">
+                            <h3 className="font-display text-[22px] font-bold leading-relaxed text-ink">
                                 {currentQuestion.prompt}
                             </h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 font-ui">
-                                نوع هذا السؤال غير مدعوم في هذا الإصدار.
-                            </p>
-                            <button
-                                onClick={onNext}
-                                className="w-full py-4 rounded-xl font-bold font-ui bg-gray-900 text-white hover:bg-gray-800 transition-colors"
-                            >
+                            <p className="body-sm text-ink-2">نوع هذا السؤال غير مدعوم في هذا الإصدار.</p>
+                            <button onClick={onNext} className="btn btn-primary w-full font-ui">
                                 تخطي السؤال
                             </button>
                         </div>
@@ -92,14 +92,11 @@ export default function HadithQuizView({
                 </div>
 
                 {lastResult && (
-                    <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700 flex justify-end">
-                        <button
-                            onClick={onNext}
-                            className="px-8 py-3 bg-gray-900 text-white rounded-lg font-bold font-ui hover:bg-gray-800 transition-colors flex items-center gap-2"
-                        >
+                    <div className="mt-8 flex justify-end border-t border-hairline pt-6">
+                        <button onClick={onNext} className="btn btn-primary gap-2 font-ui">
                             {currentIndex < questions.length - 1 ? 'السؤال التالي' : 'عرض النتيجة'}
-                            <svg className="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5m0 0l6-6m-6 6l6 6" />
                             </svg>
                         </button>
                     </div>
@@ -126,35 +123,29 @@ function HadithMCQQuestion({ question, onAnswer, isSubmitting, result }: HadithM
     };
 
     const getOptionClass = (index: number) => {
-        const baseClass =
-            'w-full p-4 rounded-lg border-2 text-right transition-all duration-200 flex items-center justify-between ';
+        const base =
+            'flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start transition-colors duration-200 ';
 
         if (result) {
             if (question.options[index]?.correct) {
-                return baseClass + 'bg-green-50 dark:bg-green-900/10 border-green-500 text-green-700 dark:text-emerald-400';
+                return base + 'border-[rgba(161,181,139,0.8)] bg-[rgba(161,181,139,0.18)] text-ink';
             }
             if (index === selectedOption && !result.correct) {
-                return baseClass + 'bg-red-50 dark:bg-red-900/10 border-red-500 text-red-700 dark:text-red-400';
+                return base + 'border-[rgba(214,47,46,0.6)] bg-[rgba(214,47,46,0.08)] text-ink';
             }
-            return baseClass + 'border-gray-200 dark:border-gray-700 opacity-50';
+            return base + 'border-hairline text-ink-3';
         }
 
         if (selectedOption === index) {
-            return baseClass + 'border-primary bg-primary/5 dark:bg-primary/10 text-primary';
+            return base + 'border-pine bg-pine-tint text-ink';
         }
 
-        return (
-            baseClass +
-            'border-gray-200 dark:border-gray-700 hover:border-primary/50 dark:hover:border-primary/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-300 transition-colors'
-        );
+        return base + 'border-hairline-strong text-ink hover:border-pine hover:bg-paper-soft';
     };
 
     return (
         <div className="space-y-6">
-            <h3
-                className="text-xl font-bold font-ui text-gray-900 dark:text-white mb-6 transition-colors"
-                style={{ lineHeight: 1.5 }}
-            >
+            <h3 className="font-display text-[22px] font-bold leading-relaxed text-ink md:text-[24px]">
                 {question.prompt}
             </h3>
 
@@ -164,14 +155,29 @@ function HadithMCQQuestion({ question, onAnswer, isSubmitting, result }: HadithM
                         key={index}
                         onClick={() => !result && setSelectedOption(index)}
                         disabled={isSubmitting || Boolean(result)}
+                        aria-pressed={selectedOption === index}
                         className={getOptionClass(index)}
                     >
-                        <span className="font-hadith text-lg">{option.text}</span>
-                        {selectedOption === index && !result && <div className="w-4 h-4 rounded-full bg-primary" />}
-                        {result && option.correct && <span className="text-green-600 dark:text-emerald-400">✅</span>}
-                        {result && index === selectedOption && !result.correct && (
-                            <span className="text-red-600 dark:text-red-400">❌</span>
-                        )}
+                        <span className="font-display text-[19px] leading-[1.9]">{option.text}</span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                            {result && option.correct && (
+                                <svg className="h-5 w-5 text-sage-ink" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            )}
+                            {result && index === selectedOption && !result.correct && (
+                                <svg className="h-5 w-5 text-tomato" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            )}
+                            {!result && (
+                                <span
+                                    className={`block h-4 w-4 rounded-full border ${
+                                        selectedOption === index ? 'border-pine bg-pine' : 'border-hairline-strong'
+                                    }`}
+                                />
+                            )}
+                        </span>
                     </button>
                 ))}
             </div>
@@ -182,13 +188,9 @@ function HadithMCQQuestion({ question, onAnswer, isSubmitting, result }: HadithM
                 <button
                     onClick={handleSubmit}
                     disabled={selectedOption === null || isSubmitting}
-                    className={`w-full py-4 rounded-xl font-bold font-ui text-white mt-8 transition-all active:scale-[0.98] shadow-sm ${
-                        selectedOption === null || isSubmitting
-                            ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
-                            : 'bg-primary hover:bg-emerald-700 shadow-emerald-200 dark:shadow-none'
-                    }`}
+                    className="btn btn-primary mt-4 w-full font-ui"
                 >
-                    {isSubmitting ? 'جاري التحقق...' : 'تأكيد الإجابة'}
+                    {isSubmitting ? 'جاري التحقق…' : 'تأكيد الإجابة'}
                 </button>
             )}
         </div>

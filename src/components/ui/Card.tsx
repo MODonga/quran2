@@ -1,15 +1,18 @@
 import { HTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
-const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-    ({ className, ...props }, ref) => {
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+    /** Adds the hover lift reserved for cards that are links or respond to a pointer. */
+    interactive?: boolean;
+}
+
+/** Surface + 1px hairline + 24px radius. Borders do the work; shadows are for floating things. */
+const Card = forwardRef<HTMLDivElement, CardProps>(
+    ({ className, interactive = false, ...props }, ref) => {
         return (
             <div
                 ref={ref}
-                className={cn(
-                    "rounded-2xl border border-muted/10 bg-white p-6 shadow-sm shadow-muted/5",
-                    className
-                )}
+                className={cn("card", interactive && "card-hover", className)}
                 {...props}
             />
         );

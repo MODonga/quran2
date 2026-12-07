@@ -8,30 +8,25 @@ interface StatCardProps {
     onClick?: () => void;
 }
 
+/** One metric per card: 13px label, mono eyebrow tone, display-size numeral. */
 export default function StatCard({ label, value, icon, type = 'default', onClick }: StatCardProps) {
-    const textColors = {
-        primary: 'text-primary',
-        success: 'text-green-600 dark:text-emerald-400',
-        default: 'text-gray-900 dark:text-white',
-    };
+    const valueTone =
+        type === 'success' ? 'text-sage-ink' : type === 'primary' ? 'text-pine' : 'text-ink';
 
     return (
         <div
             onClick={onClick}
-            className={`rounded-xl shadow-sm p-6 border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 flex flex-col justify-between h-full transition-colors group hover:shadow-md duration-200 ${onClick ? 'cursor-pointer' : ''}`}
+            className={`card flex h-full flex-col justify-between ${onClick ? 'card-hover cursor-pointer' : ''}`}
         >
-            <div className="flex justify-between items-start mb-6">
-                <span className="text-gray-500 dark:text-gray-400 text-sm font-medium font-ui">{label}</span>
+            <div className="mb-6 flex items-start justify-between gap-4">
+                <span className="font-ui text-[13px] font-medium leading-5 text-ink-2">{label}</span>
                 {icon && (
-                    <div className={`p-2.5 rounded-xl ${type === 'success' ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-emerald-400' : 'bg-primary/5 text-primary'} group-hover:scale-110 transition-transform`}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine-tint text-pine">
                         {icon}
-                    </div>
+                    </span>
                 )}
             </div>
-
-            <div className={`text-4xl font-bold font-ui ${textColors[type]} tracking-tight`}>
-                {value}
-            </div>
+            <div className={`font-display text-[40px] font-bold leading-none tnum ${valueTone}`}>{value}</div>
         </div>
     );
 }

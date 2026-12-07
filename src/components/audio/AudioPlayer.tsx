@@ -67,10 +67,22 @@ export default function AudioPlayer({ surahId, ayahNumber, autoplay = false }: A
         return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     };
 
-    if (error) return <div className="text-red-500 text-xs font-ui mt-2">{error}</div>;
+    if (error) {
+        // The API says "Recitation not found." when a surah has no audio yet.
+        return (
+            <div className="flex items-center gap-3 rounded-[16px] border border-hairline bg-paper-soft px-4 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-ink-3">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24" aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zm10-2a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </span>
+                <p className="helper">لا يتوفر تسجيل صوتي لهذه الآية الآن.</p>
+            </div>
+        );
+    }
 
     return (
-        <div className="w-full bg-gray-50/50 rounded-2xl p-4 mt-6 border border-gray-100/50 backdrop-blur-sm" dir="rtl">
+        <div className="flex items-center gap-4 rounded-[16px] border border-hairline bg-paper-soft px-4 py-3" dir="rtl">
             <audio
                 ref={audioRef}
                 src={audioUrl || undefined}
@@ -79,41 +91,40 @@ export default function AudioPlayer({ surahId, ayahNumber, autoplay = false }: A
                 onEnded={handleEnded}
             />
 
-            <div className="flex items-center gap-4">
-                {/* Play/Pause Button */}
-                <button
-                    onClick={() => togglePlay()}
-                    disabled={isLoading || !audioUrl}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-sm ${isPlaying ? 'bg-primary text-white scale-105' : 'bg-white text-primary hover:bg-gray-50'
-                        }`}
-                >
-                    {isLoading ? (
-                        <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                    ) : isPlaying ? (
-                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                        </svg>
-                    ) : (
-                        <svg className="w-6 h-6 translate-x-[-1px]" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z" />
-                        </svg>
-                    )}
-                </button>
+            <button
+                onClick={() => togglePlay()}
+                disabled={isLoading || !audioUrl}
+                aria-label={isPlaying ? 'إيقاف التلاوة' : 'تشغيل التلاوة'}
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isPlaying ? 'bg-pine text-[#FFFEF8]' : 'bg-surface text-pine hover:bg-pine-tint'
+                }`}
+            >
+                {isLoading ? (
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-pine border-t-transparent" />
+                ) : isPlaying ? (
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                    </svg>
+                ) : (
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                )}
+            </button>
 
-                <div className="flex-grow">
-                    {/* Progress Bar */}
-                    <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={isNaN(progress) ? 0 : progress}
-                        onChange={seek}
-                        className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
-                    />
-                    <div className="flex justify-between mt-1 text-[10px] text-gray-400 font-mono">
-                        <span>{formatTime(((isNaN(progress) ? 0 : progress) / 100) * (isNaN(duration) ? 0 : duration))}</span>
-                        <span>{formatTime(isNaN(duration) ? 0 : duration)}</span>
-                    </div>
+            <div className="flex-grow">
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={isNaN(progress) ? 0 : progress}
+                    onChange={seek}
+                    aria-label="موضع التلاوة"
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[var(--hairline-strong)] accent-[var(--pine)]"
+                />
+                <div className="mt-1 flex justify-between font-mono text-[11px] tnum text-ink-3">
+                    <span>{formatTime(((isNaN(progress) ? 0 : progress) / 100) * (isNaN(duration) ? 0 : duration))}</span>
+                    <span>{formatTime(isNaN(duration) ? 0 : duration)}</span>
                 </div>
             </div>
         </div>

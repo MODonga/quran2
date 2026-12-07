@@ -4,16 +4,17 @@ interface SkeletonProps {
     className?: string;
 }
 
+/** Paper-soft blocks with a travelling highlight, never a spinner. */
 export function Skeleton({ className = '' }: SkeletonProps) {
-    return <div className={`animate-pulse bg-gray-200 dark:bg-gray-700 rounded-lg ${className}`}></div>;
+    return <div aria-hidden className={`skeleton ${className}`} />;
 }
 
 export function StatCardSkeleton() {
     return (
-        <div className="rounded-xl p-6 border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm flex flex-col justify-between h-full transition-colors">
-            <div className="flex justify-between items-start mb-4">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-10 w-10 rounded-lg" />
+        <div className="card flex h-full flex-col justify-between">
+            <div className="mb-4 flex items-start justify-between">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-10 w-10 rounded-full" />
             </div>
             <Skeleton className="h-10 w-20" />
         </div>
@@ -22,14 +23,14 @@ export function StatCardSkeleton() {
 
 export function LastAyahSkeleton() {
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm transition-colors">
-            <div className="flex justify-between items-center mb-6">
-                <Skeleton className="h-6 w-32" />
+        <div className="card">
+            <div className="mb-6 flex items-center justify-between">
+                <Skeleton className="h-5 w-32" />
                 <Skeleton className="h-6 w-16 rounded-full" />
             </div>
             <div className="space-y-3">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-3/4 mx-auto" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="mx-auto h-8 w-3/4" />
             </div>
             <div className="mt-8 flex justify-center">
                 <Skeleton className="h-6 w-20 rounded-full" />
@@ -40,15 +41,22 @@ export function LastAyahSkeleton() {
 
 export function DetailedStatsSkeleton() {
     return (
-        <div className="space-y-8 animate-pulse">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="space-y-8">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((i) => <StatCardSkeleton key={i} />)}
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1 bg-white dark:bg-gray-800 p-8 rounded-3xl border border-gray-100 dark:border-gray-700 flex items-center justify-center h-64 transition-colors">
-                    <div className="w-40 h-40 rounded-full border-8 border-gray-100 dark:border-gray-700"></div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="card flex h-64 items-center justify-center lg:col-span-1">
+                    <Skeleton className="h-40 w-40 rounded-full" />
                 </div>
-                <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 h-64 transition-colors"></div>
+                <div className="card h-64 lg:col-span-2">
+                    <div className="space-y-3">
+                        <Skeleton className="h-4 w-1/3" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-5/6" />
+                        <Skeleton className="h-4 w-2/3" />
+                    </div>
+                </div>
             </div>
         </div>
     );

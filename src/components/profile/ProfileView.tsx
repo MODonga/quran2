@@ -178,278 +178,253 @@ export default function ProfileView() {
         setOtpTimer(0);
     };
 
+    const tabClass = (active: boolean) =>
+        `flex w-full items-center gap-3 rounded-[12px] border px-4 py-3 text-start font-ui text-[14px] transition-colors ${
+            active
+                ? 'border-pine bg-pine-tint font-semibold text-ink'
+                : 'border-transparent text-ink-2 hover:bg-paper-soft hover:text-ink'
+        }`;
+
     return (
-        <div className="max-w-4xl mx-auto px-4 py-12 font-ui" dir="rtl">
-            <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-700 transition-all">
-                {/* Header Decoration */}
-                <div className="h-32 bg-gradient-to-r from-primary to-emerald-400 relative">
-                    <button
-                        onClick={() => router.back()}
-                        className="absolute top-4 right-4 bg-white/20 hover:bg-white/30 p-2 rounded-full text-white backdrop-blur-md transition-all"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                    <div className="absolute -bottom-16 right-10">
-                        <div className="w-32 h-32 rounded-3xl bg-white dark:bg-gray-800 p-2 shadow-xl ring-4 ring-primary/10">
-                            <div className="w-full h-full rounded-2xl bg-primary/10 flex items-center justify-center text-4xl font-bold text-primary">
-                                {user?.name?.charAt(0)}
-                            </div>
-                        </div>
-                    </div>
+        <div className="space-y-8 pb-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="eyebrow-ar mb-2">ملفي</p>
+                    <h1 className="h1">{user?.name}</h1>
+                    <p className="body-sm mt-1" dir="ltr">{user?.email}</p>
                 </div>
+                <button onClick={() => router.back()} className="btn btn-secondary font-ui">
+                    رجوع
+                </button>
+            </div>
 
-                <div className="pt-20 px-10 pb-10">
-                    <div className="flex justify-between items-start mb-8">
-                        <div>
-                            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{user?.name}</h2>
-                            <p className="text-gray-500 dark:text-gray-400 mt-1">{user?.email}</p>
-                        </div>
-                        {profileMessage.text && (
-                            <div className={`px-4 py-2 rounded-xl text-sm animate-in fade-in slide-in-from-top-2 duration-300 ${profileMessage.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'
-                                }`}>
-                                {profileMessage.text}
+            {profileMessage.text && (
+                <p
+                    role="status"
+                    className={`chip h-auto w-full justify-start px-4 py-2 text-[13px] leading-6 ${
+                        profileMessage.type === 'success' ? 'chip-sage' : 'chip-tomato'
+                    }`}
+                >
+                    {profileMessage.text}
+                </p>
+            )}
+
+            <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">
+                <nav className="card h-fit p-2" aria-label="أقسام الملف">
+                    <button
+                        onClick={() => { setShowPasswordSection(false); setProfileMessage({ type: '', text: '' }); }}
+                        className={tabClass(!showPasswordSection)}
+                        aria-current={!showPasswordSection ? 'page' : undefined}
+                    >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24" aria-hidden>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        البيانات الشخصية
+                    </button>
+                    <button
+                        onClick={() => { setShowPasswordSection(true); setProfileMessage({ type: '', text: '' }); }}
+                        className={tabClass(showPasswordSection)}
+                        aria-current={showPasswordSection ? 'page' : undefined}
+                    >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24" aria-hidden>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        الأمان وكلمة المرور
+                    </button>
+                </nav>
+
+                <div className="card">
+                    {!showPasswordSection ? (
+                        <form onSubmit={handleUpdateProfile} className="space-y-5">
+                            <h2 className="h2 mb-1">البيانات الشخصية</h2>
+                            <p className="body-sm mb-6 text-ink-2">الاسم والبريد المستخدمان في حسابك.</p>
+                            <div>
+                                <label htmlFor="profile-name" className="field-label">الاسم بالكامل</label>
+                                <input
+                                    id="profile-name"
+                                    type="text"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    className="input"
+                                />
                             </div>
-                        )}
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                        {/* Sidebar */}
-                        <div className="space-y-3">
-                            <button
-                                onClick={() => { setShowPasswordSection(false); setProfileMessage({ type: '', text: '' }); }}
-                                className={`w-full text-right p-4 rounded-2xl flex items-center gap-3 transition-all duration-300 group ${!showPasswordSection
-                                    ? 'bg-primary text-white shadow-lg shadow-primary/20 font-bold'
-                                    : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-600 dark:text-gray-400'}`}
-                            >
-                                <svg className={`w-5 h-5 transition-colors ${!showPasswordSection ? 'text-white' : 'text-primary'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                                <span>البيانات الشخصية</span>
+                            <div>
+                                <label htmlFor="profile-email" className="field-label">البريد الإلكتروني</label>
+                                <input
+                                    id="profile-email"
+                                    type="email"
+                                    dir="ltr"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="input text-start"
+                                />
+                            </div>
+                            <button type="submit" disabled={isUpdating} className="btn btn-primary font-ui">
+                                {isUpdating ? 'جاري الحفظ…' : 'حفظ التغييرات'}
                             </button>
-                            <button
-                                onClick={() => { setShowPasswordSection(true); setProfileMessage({ type: '', text: '' }); }}
-                                className={`w-full text-right p-4 rounded-2xl flex items-center gap-3 transition-all duration-300 group ${showPasswordSection
-                                    ? 'bg-primary text-white shadow-lg shadow-primary/20 font-bold'
-                                    : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-600 dark:text-gray-400'}`}
-                            >
-                                <svg className={`w-5 h-5 transition-colors ${showPasswordSection ? 'text-white' : 'text-primary'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                                <span>الأمان وكلمة المرور</span>
-                            </button>
-                        </div>
+                        </form>
+                    ) : (
+                        <div className="space-y-6">
+                            <div>
+                                <h2 className="h2 mb-1">الأمان وكلمة المرور</h2>
+                                <p className="body-sm text-ink-2">غيّر كلمة المرور بكلمة المرور الحالية أو بكود على بريدك.</p>
+                            </div>
 
-                        {/* Main Content */}
-                        <div className="lg:col-span-2">
-                            {!showPasswordSection ? (
-                                <form onSubmit={handleUpdateProfile} className="space-y-6">
+                            {!isForgotMode ? (
+                                <form onSubmit={handleChangePassword} className="space-y-5">
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">الاسم بالكامل</label>
+                                        <label htmlFor="current-password" className="field-label">كلمة المرور الحالية</label>
                                         <input
-                                            type="text"
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                            id="current-password"
+                                            type="password"
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            className="input"
+                                            required
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">البريد الإلكتروني</label>
+                                        <label htmlFor="profile-new-password" className="field-label">كلمة المرور الجديدة</label>
                                         <input
-                                            type="email"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                            id="profile-new-password"
+                                            type="password"
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            className="input"
+                                            required
                                         />
                                     </div>
-                                    <button
-                                        type="submit"
-                                        disabled={isUpdating}
-                                        className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-50"
-                                    >
-                                        {isUpdating ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-                                    </button>
+                                    <div>
+                                        <label htmlFor="profile-confirm-password" className="field-label">تأكيد كلمة المرور</label>
+                                        <input
+                                            id="profile-confirm-password"
+                                            type="password"
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            className="input"
+                                            required
+                                        />
+                                    </div>
+
+                                    {passwordError && <p className="helper-error">{passwordError}</p>}
+
+                                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                        <button type="submit" disabled={isPasswordUpdating} className="btn btn-primary font-ui">
+                                            {isPasswordUpdating ? 'جاري التغيير…' : 'تحديث كلمة المرور'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setIsForgotMode(true); resetPasswordFields(); }}
+                                            className="btn btn-ghost font-ui"
+                                        >
+                                            نسيت كلمة المرور؟
+                                        </button>
+                                    </div>
                                 </form>
                             ) : (
-                                <div className="space-y-8 animate-in fade-in slide-in-from-left-4 duration-500">
-                                    <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                        <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                        </svg>
-                                        تغيير كلمة المرور
-                                    </h3>
-
-                                    {!isForgotMode ? (
-                                        <form onSubmit={handleChangePassword} className="space-y-5">
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">كلمة المرور الحالية</label>
-                                                <input
-                                                    type="password"
-                                                    value={currentPassword}
-                                                    onChange={(e) => setCurrentPassword(e.target.value)}
-                                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
-                                                    required
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">كلمة المرور الجديدة</label>
-                                                <input
-                                                    type="password"
-                                                    value={newPassword}
-                                                    onChange={(e) => setNewPassword(e.target.value)}
-                                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
-                                                    required
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">تأكيد كلمة المرور</label>
-                                                <input
-                                                    type="password"
-                                                    value={confirmPassword}
-                                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
-                                                    required
-                                                />
-                                            </div>
-
-                                            {passwordError && (
-                                                <p className="text-red-500 text-sm font-bold">{passwordError}</p>
-                                            )}
-
-                                            <div className="flex justify-between items-center pt-2">
-                                                <button
-                                                    type="submit"
-                                                    disabled={isPasswordUpdating}
-                                                    className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all active:scale-95"
-                                                >
-                                                    {isPasswordUpdating ? 'جاري التغيير...' : 'تحديث الأمان'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => { setIsForgotMode(true); resetPasswordFields(); }}
-                                                    className="text-primary hover:underline text-sm font-bold"
-                                                >
-                                                    نسيت كلمة المرور؟
-                                                </button>
-                                            </div>
-                                        </form>
-                                    ) : (
-                                        <div className="space-y-6">
-                                            {/* Forgot Password Steps */}
-                                            {otpStep === 1 && (
-                                                <div className="text-center p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                                                    <p className="mb-6 text-gray-600 dark:text-gray-400">سنرسل كود تحقق إلى بريدك الإلكتروني المسجل.</p>
-                                                    <button
-                                                        onClick={startOtpFlow}
-                                                        disabled={isPasswordUpdating}
-                                                        className="bg-primary text-white px-10 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all"
-                                                    >
-                                                        {isPasswordUpdating ? 'جاري الإرسال...' : 'إرسال الكود'}
-                                                    </button>
-                                                </div>
-                                            )}
-
-                                            {otpStep === 2 && (
-                                                <div className="space-y-6 transition-all animate-in fade-in zoom-in-95 duration-300">
-                                                    <div className="text-center">
-                                                        <p className="text-gray-600 dark:text-gray-400 mb-6">أدخل الكود المكون من 6 أرقام:</p>
-
-                                                        <div className="flex justify-center gap-2 mb-4" dir="ltr">
-                                                            {otpArray.map((digit, idx) => (
-                                                                <input
-                                                                    key={idx}
-                                                                    id={`otp-${idx}`}
-                                                                    type="text"
-                                                                    maxLength={1}
-                                                                    value={digit}
-                                                                    placeholder="0"
-                                                                    onChange={(e) => handleOtpChange(idx, e.target.value)}
-                                                                    onKeyDown={(e) => handleKeyDown(idx, e)}
-                                                                    onPaste={handlePaste}
-                                                                    className="w-12 h-14 text-center text-2xl font-bold rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-300 dark:placeholder-gray-500 focus:border-primary outline-none transition-all shadow-sm"
-                                                                    autoFocus={idx === 0}
-                                                                />
-                                                            ))}
-                                                        </div>
-
-                                                        <p className={`mt-3 text-sm font-bold ${otpTimer > 0 ? 'text-gray-500' : 'text-red-500'}`}>
-                                                            {otpTimer > 0 ? `صلاحية الكود: ${formatCountdown(otpTimer)}` : 'انتهت صلاحية الكود!'}
-                                                        </p>
-                                                    </div>
-                                                    {passwordError && (
-                                                        <p className="text-red-500 text-sm text-center font-bold px-4 py-2 bg-red-50 rounded-lg">{passwordError}</p>
-                                                    )}
-                                                    <div className="flex flex-col gap-3">
-                                                        <button
-                                                            onClick={verifyOtp}
-                                                            disabled={isPasswordUpdating || otpArray.some(d => !d)}
-                                                            className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-primary/20"
-                                                        >
-                                                            {isPasswordUpdating ? 'جاري التحقق...' : 'التحقق من الكود'}
-                                                        </button>
-                                                        <button
-                                                            onClick={() => { resetPasswordFields(); setOtpStep(1); }}
-                                                            className="w-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 py-3 rounded-xl font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all text-sm"
-                                                        >
-                                                            تغيير الإيميل أو إعادة الإرسال
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {otpStep === 3 && (
-                                                <form onSubmit={(e) => { e.preventDefault(); resetWithOtp(); }} className="space-y-5">
-                                                    <p className="text-sm text-green-600 font-bold mb-4 flex items-center gap-2">
-                                                        <span className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center">✓</span>
-                                                        تم التحقق بنجاح، أدخل كلمة المرور الجديدة:
-                                                    </p>
-                                                    <div>
-                                                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">كلمة المرور الجديدة</label>
-                                                        <input
-                                                            type="password"
-                                                            value={newPassword}
-                                                            onChange={(e) => setNewPassword(e.target.value)}
-                                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 outline-none focus:ring-2 focus:ring-primary/20"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">تأكيد كلمة المرور</label>
-                                                        <input
-                                                            type="password"
-                                                            value={confirmPassword}
-                                                            onChange={(e) => setConfirmPassword(e.target.value)}
-                                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 outline-none focus:ring-2 focus:ring-primary/20"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    {passwordError && (
-                                                        <p className="text-red-500 text-sm font-bold">{passwordError}</p>
-                                                    )}
-                                                    <button
-                                                        type="submit"
-                                                        disabled={isPasswordUpdating}
-                                                        className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-primary/20"
-                                                    >
-                                                        تأكيد الكلمة الجديدة
-                                                    </button>
-                                                </form>
-                                            )}
+                                <div className="space-y-6">
+                                    {otpStep === 1 && (
+                                        <div className="rounded-[12px] border border-hairline bg-paper-soft p-6 text-center">
+                                            <p className="body-sm mb-6 text-ink-2">سنرسل كود تحقق إلى بريدك المسجل.</p>
+                                            <button
+                                                onClick={startOtpFlow}
+                                                disabled={isPasswordUpdating}
+                                                className="btn btn-primary font-ui"
+                                            >
+                                                {isPasswordUpdating ? 'جاري الإرسال…' : 'إرسال الكود'}
+                                            </button>
                                         </div>
                                     )}
 
-                                    <button
-                                        type="button"
-                                        onClick={() => { setIsForgotMode(false); resetPasswordFields(); setShowPasswordSection(false); }}
-                                        className="text-gray-400 hover:text-gray-600 text-sm"
-                                    >
-                                        إلغاء والعودة
-                                    </button>
+                                    {otpStep === 2 && (
+                                        <div className="space-y-5">
+                                            <p className="body-sm text-ink-2">أدخل الكود المكوّن من 6 أرقام:</p>
+                                            <div className="flex justify-between gap-2" dir="ltr">
+                                                {otpArray.map((digit, idx) => (
+                                                    <input
+                                                        key={idx}
+                                                        id={`otp-${idx}`}
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        maxLength={1}
+                                                        value={digit}
+                                                        placeholder="0"
+                                                        aria-label={`الرقم ${idx + 1}`}
+                                                        onChange={(e) => handleOtpChange(idx, e.target.value)}
+                                                        onKeyDown={(e) => handleKeyDown(idx, e)}
+                                                        onPaste={handlePaste}
+                                                        className="input h-14 w-11 px-0 text-center font-mono text-[20px] tnum"
+                                                        autoFocus={idx === 0}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <p className={`font-ui text-sm ${otpTimer > 0 ? 'text-ink-2' : 'text-tomato'}`}>
+                                                {otpTimer > 0 ? `صلاحية الكود: ${formatCountdown(otpTimer)}` : 'انتهت صلاحية الكود'}
+                                            </p>
+                                            {passwordError && <p className="helper-error">{passwordError}</p>}
+                                            <div className="space-y-3">
+                                                <button
+                                                    onClick={verifyOtp}
+                                                    disabled={isPasswordUpdating || otpArray.some(d => !d)}
+                                                    className="btn btn-primary w-full font-ui"
+                                                >
+                                                    {isPasswordUpdating ? 'جاري التحقق…' : 'التحقق من الكود'}
+                                                </button>
+                                                <button
+                                                    onClick={() => { resetPasswordFields(); setOtpStep(1); }}
+                                                    className="btn btn-secondary w-full font-ui"
+                                                >
+                                                    تغيير البريد أو إعادة الإرسال
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {otpStep === 3 && (
+                                        <form onSubmit={(e) => { e.preventDefault(); resetWithOtp(); }} className="space-y-5">
+                                            <p className="chip chip-sage h-auto px-3 py-1.5 text-[12px]">
+                                                تم التحقق، أدخل كلمة المرور الجديدة
+                                            </p>
+                                            <div>
+                                                <label htmlFor="otp-new-password" className="field-label">كلمة المرور الجديدة</label>
+                                                <input
+                                                    id="otp-new-password"
+                                                    type="password"
+                                                    value={newPassword}
+                                                    onChange={(e) => setNewPassword(e.target.value)}
+                                                    className="input"
+                                                    required
+                                                />
+                                            </div>
+                                            <div>
+                                                <label htmlFor="otp-confirm-password" className="field-label">تأكيد كلمة المرور</label>
+                                                <input
+                                                    id="otp-confirm-password"
+                                                    type="password"
+                                                    value={confirmPassword}
+                                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                                    className="input"
+                                                    required
+                                                />
+                                            </div>
+                                            {passwordError && <p className="helper-error">{passwordError}</p>}
+                                            <button type="submit" disabled={isPasswordUpdating} className="btn btn-primary w-full font-ui">
+                                                تأكيد الكلمة الجديدة
+                                            </button>
+                                        </form>
+                                    )}
                                 </div>
                             )}
+
+                            <button
+                                type="button"
+                                onClick={() => { setIsForgotMode(false); resetPasswordFields(); setShowPasswordSection(false); }}
+                                className="btn btn-ghost font-ui"
+                            >
+                                إلغاء والعودة
+                            </button>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </div>

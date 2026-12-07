@@ -6,29 +6,30 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     size?: "sm" | "md" | "lg";
 }
 
+/**
+ * Spec variants: primary is a 52px pine pill (40px inside the nav), secondary
+ * is a 44px hairline rectangle, ghost is text, destructive is tomato.
+ */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = "primary", size = "md", ...props }, ref) => {
+        const variants: Record<string, string> = {
+            primary: "btn-primary",
+            secondary: "btn-secondary",
+            outline: "btn-secondary",
+            ghost: "btn-ghost",
+            danger: "btn-destructive",
+        };
+
+        const sizes: Record<string, string> = {
+            sm: variant === "primary" ? "h-10 px-4 text-sm" : "h-9 px-3 text-sm",
+            md: "",
+            lg: variant === "primary" ? "h-[52px] text-[15px]" : "",
+        };
+
         return (
             <button
                 ref={ref}
-                className={cn(
-                    "inline-flex items-center justify-center rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50 font-ui",
-                    {
-                        "bg-primary text-white hover:bg-primary/90 shadow-md shadow-primary/20":
-                            variant === "primary",
-                        "bg-secondary text-primary hover:bg-secondary/80":
-                            variant === "secondary",
-                        "border-2 border-primary/20 bg-transparent text-primary hover:bg-primary/5":
-                            variant === "outline",
-                        "bg-transparent text-primary hover:bg-primary/10":
-                            variant === "ghost",
-                        "bg-error text-white hover:bg-error/90": variant === "danger",
-                        "h-8 px-3 text-sm": size === "sm",
-                        "h-10 px-6 text-base": size === "md",
-                        "h-12 px-8 text-lg": size === "lg",
-                    },
-                    className
-                )}
+                className={cn("btn font-ui", variants[variant], sizes[size], className)}
                 {...props}
             />
         );

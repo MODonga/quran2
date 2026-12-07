@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 
@@ -20,37 +19,30 @@ export function AyahCard({
     textSize = "xl",
 }: AyahCardProps) {
     return (
-        <Card
+        <article
             className={cn(
-                "relative transition-all duration-300",
-                highlighted && "border-primary/30 ring-2 ring-primary/10 shadow-lg",
+                "card relative flex flex-col",
+                highlighted && "border-pine/40 bg-pine-tint/40",
                 className
             )}
         >
-            <div className="space-y-6">
-                {/* Header: Surah & Ayah Info */}
-                <div className="flex items-center justify-between border-b border-muted/10 pb-4">
-                    <Badge variant="default">{surahName}</Badge>
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted font-bold font-ui">آية {ayahNumber}</span>
-                    </div>
-                </div>
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-hairline pb-3">
+                <Badge variant="default">{surahName}</Badge>
+                <span className="font-mono text-[11px] tracking-[0.14em] text-ink-3 tnum">AYAH {ayahNumber}</span>
+            </div>
 
-                {/* Quran Text */}
+            <div className="flex flex-1 items-center justify-center rounded-[12px] border border-hairline bg-paper-soft px-3 py-8">
                 <p
-                    className={cn(
-                        "text-center font-quran text-primary leading-loose",
-                        {
-                            "text-3xl": textSize === "lg",
-                            "text-4xl": textSize === "xl",
-                            "text-5xl": textSize === "2xl",
-                        }
-                    )}
+                    className={cn("quran-text text-center", {
+                        "text-[22px] leading-[2]": textSize === "lg",
+                        "text-[26px] leading-[2]": textSize === "xl",
+                        "text-[30px] leading-[1.9]": textSize === "2xl",
+                    })}
                     dir="rtl"
                 >
                     {text}
                 </p>
             </div>
-        </Card>
+        </article>
     );
 }

@@ -29,28 +29,30 @@ export default function OrderingQuestion({ question, onAnswer, isSubmitting, res
 
     return (
         <div className="space-y-6">
-            <h3 className="text-xl font-bold font-ui text-gray-900 dark:text-white" style={{ lineHeight: 1.5 }}>
+            <h3 className="font-display text-[22px] font-bold leading-relaxed text-ink md:text-[24px]">
                 {question.question}
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-ui">اضغط على الآيات بالترتيب الصحيح.</p>
+            <p className="body-sm text-ink-2">اضغط على الآيات بالترتيب الصحيح.</p>
 
             <div className="space-y-3">
                 {options.map((option: string | QuizOption, index: number) => {
                     const position = order.indexOf(index);
+                    const chosen = position !== -1;
                     return (
                         <button
                             key={index}
                             onClick={() => toggle(index)}
                             disabled={isSubmitting || Boolean(result)}
-                            className={`w-full p-4 rounded-lg border-2 text-right transition-all duration-200 flex items-center justify-between gap-3 ${
-                                position !== -1
-                                    ? 'border-primary bg-primary/5 text-primary'
-                                    : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary/50'
+                            aria-pressed={chosen}
+                            className={`flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start transition-colors duration-200 ${
+                                chosen
+                                    ? 'border-pine bg-pine-tint text-ink'
+                                    : 'border-hairline-strong text-ink hover:border-pine hover:bg-paper-soft'
                             }`}
                         >
-                            <span className="font-quran text-lg">{optionText(option)}</span>
-                            {position !== -1 && (
-                                <span className="w-7 h-7 shrink-0 rounded-full bg-primary text-white text-sm flex items-center justify-center">
+                            <span className="quran-text text-[20px] leading-[1.9]">{optionText(option)}</span>
+                            {chosen && (
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine font-mono text-[12px] tnum text-[#FFFEF8]">
                                     {position + 1}
                                 </span>
                             )}
@@ -66,20 +68,16 @@ export default function OrderingQuestion({ question, onAnswer, isSubmitting, res
                     <button
                         onClick={() => setOrder([])}
                         disabled={order.length === 0}
-                        className="px-6 py-4 rounded-xl font-bold font-ui text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 disabled:opacity-50"
+                        className="btn btn-secondary font-ui"
                     >
                         إعادة الترتيب
                     </button>
                     <button
                         onClick={() => onAnswer(orderingAnswer(options, order))}
                         disabled={!complete || isSubmitting}
-                        className={`flex-1 py-4 rounded-xl font-bold font-ui text-white transition-all active:scale-[0.98] ${
-                            !complete || isSubmitting
-                                ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
-                                : 'bg-primary hover:bg-emerald-700'
-                        }`}
+                        className="btn btn-primary flex-1 font-ui"
                     >
-                        {isSubmitting ? 'جاري التحقق...' : 'تأكيد الترتيب'}
+                        {isSubmitting ? 'جاري التحقق…' : 'تأكيد الترتيب'}
                     </button>
                 </div>
             )}

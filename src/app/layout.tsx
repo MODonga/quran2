@@ -1,20 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Scheherazade_New } from "next/font/google";
+import { Amiri, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 
 import ThemeProvider from "@/components/ui/ThemeProvider";
 import SalawatReminder from "@/components/ui/SalawatReminder";
 import "./globals.css";
 
-const amiri = Amiri({
-  variable: "--font-amiri",
-  subsets: ["arabic"],
-  weight: ["400", "700"],
+/* UI and body: geometric Arabic sans. */
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-ar",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
-const scheherazade = Scheherazade_New({
-  variable: "--font-scheherazade",
-  subsets: ["arabic"],
+/* Display: Naskh serif for headlines and the Qur'an text. */
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic", "latin"],
   weight: ["400", "700"],
+  display: "swap",
+});
+
+/* Labels, eyebrows, counters. */
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +37,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1E6F5C",
+  themeColor: "#EFEAD7",
 };
 
 /** Runs before first paint so a stored dark theme never flashes light. */
@@ -41,7 +53,9 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${amiri.variable} ${scheherazade.variable} font-ui`}>
+      <body
+        className={`${plexArabic.variable} ${amiri.variable} ${jetbrains.variable} bg-paper text-ink font-ui antialiased`}
+      >
         <ThemeProvider>
           {children}
           <SalawatReminder />

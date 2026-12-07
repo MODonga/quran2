@@ -7,6 +7,7 @@ import { authApi } from '@/lib/auth.api';
 import { useAuthStore } from '@/store/auth.store';
 import { getErrorMessage, getErrorStatus } from '@/lib/errorHelper';
 import { formatCountdown } from '@/lib/quiz';
+import AuthShell from '@/components/auth/AuthShell';
 
 export default function LoginView() {
     const router = useRouter();
@@ -161,180 +162,198 @@ export default function LoginView() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 transition-colors py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <div>
-                    <h2 className="text-center text-3xl font-extrabold text-gray-900 dark:text-white font-ui">
-                        {isForgotMode ? 'استعادة كلمة المرور' : 'تسجيل الدخول'}
-                    </h2>
-                </div>
+        <AuthShell
+            title={isForgotMode ? 'استعادة كلمة المرور' : 'تسجيل الدخول'}
+            subtitle={
+                isForgotMode
+                    ? 'كود من 6 أرقام على بريدك، ثم كلمة مرور جديدة.'
+                    : 'أدخل بريدك وكلمة المرور لمتابعة جلسة اليوم.'
+            }
+            footer={
+                <Link href="/register" className="font-medium text-pine no-underline hover:underline">
+                    ليس لديك حساب؟ سجل الآن
+                </Link>
+            }
+        >
+            {!isForgotMode ? (
+                <form className="space-y-5" onSubmit={handleSubmit}>
+                    <div>
+                        <label htmlFor="login-email" className="field-label">البريد الإلكتروني</label>
+                        <input
+                            id="login-email"
+                            type="email"
+                            required
+                            dir="ltr"
+                            autoComplete="email"
+                            className="input text-start"
+                            placeholder="name@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                    </div>
+                    <div>
+                        <label htmlFor="login-password" className="field-label">كلمة المرور</label>
+                        <input
+                            id="login-password"
+                            type="password"
+                            required
+                            autoComplete="current-password"
+                            className="input"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                    </div>
 
-                {!isForgotMode ? (
-                    <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-                        <div className="space-y-4">
-                            <div>
-                                <input
-                                    type="email"
-                                    required
-                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm font-ui"
-                                    placeholder="البريد الإلكتروني"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <input
-                                    type="password"
-                                    required
-                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm font-ui"
-                                    placeholder="كلمة المرور"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="flex items-center justify-end">
-                            <button
-                                type="button"
-                                onClick={() => setIsForgotMode(true)}
-                                className="text-sm font-medium text-primary hover:text-emerald-500 transition-colors"
-                            >
-                                نسيت كلمة المرور؟
-                            </button>
-                        </div>
-
-                        {error && <div className="text-red-500 text-sm text-center font-ui font-bold">{error}</div>}
-
+                    <div className="flex items-center justify-end">
                         <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-primary hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary font-ui disabled:opacity-50 transition-all font-bold shadow-lg shadow-primary/20"
+                            type="button"
+                            onClick={() => setIsForgotMode(true)}
+                            className="font-ui text-sm font-medium text-pine hover:underline"
                         >
-                            {loading ? 'جاري التحميل...' : 'دخول'}
+                            نسيت كلمة المرور؟
                         </button>
+                    </div>
 
-                        <div className="text-center font-ui text-sm">
-                            <Link href="/register" className="font-medium text-primary hover:text-emerald-500 transition-colors">
-                                ليس لديك حساب؟ سجل الآن
-                            </Link>
-                        </div>
-                    </form>
-                ) : (
-                    <div className="mt-8 space-y-6">
-                        {otpStep === 1 && (
-                            <form onSubmit={startForgotFlow} className="space-y-5">
-                                <p className="text-gray-500 dark:text-gray-400 text-sm text-center leading-relaxed">
-                                    أدخل بريدك الإلكتروني المسجل وسنقوم بإرسال كود التحقق إليك.
-                                </p>
+                    {error && (
+                        <p role="alert" className="chip chip-tomato h-auto w-full justify-start px-3 py-2 text-[12px] leading-5">
+                            {error}
+                        </p>
+                    )}
+
+                    <button type="submit" disabled={loading} className="btn btn-primary w-full font-ui">
+                        {loading ? 'جاري التحميل…' : 'دخول'}
+                    </button>
+                </form>
+            ) : (
+                <div className="space-y-5">
+                    {otpStep === 1 && (
+                        <form onSubmit={startForgotFlow} className="space-y-5">
+                            <p className="body-sm text-ink-2">
+                                أدخل بريدك الإلكتروني المسجل وسنرسل كود تحقق من 6 أرقام.
+                            </p>
+                            <div>
+                                <label htmlFor="reset-email" className="field-label">البريد الإلكتروني</label>
                                 <input
+                                    id="reset-email"
                                     type="email"
                                     required
-                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm font-ui"
-                                    placeholder="البريد الإلكتروني"
+                                    dir="ltr"
+                                    autoComplete="email"
+                                    className="input text-start"
+                                    placeholder="name@example.com"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                 />
-                                {error && <div className="text-red-500 text-sm text-center font-bold px-4 py-2 bg-red-50 rounded-lg">{error}</div>}
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-primary hover:bg-emerald-700 transition-all font-bold shadow-lg shadow-primary/20"
-                                >
-                                    {loading ? 'جاري الإرسال...' : 'إرسال كود التحقق'}
-                                </button>
-                                <button
-                                    onClick={resetForgotState}
-                                    className="w-full text-center text-sm text-gray-500 hover:text-primary transition-colors"
-                                >
-                                    العودة لتسجيل الدخول
-                                </button>
-                            </form>
-                        )}
-
-                        {otpStep === 2 && (
-                            <div className="space-y-6 text-center">
-                                <p className="text-gray-500 dark:text-gray-400 text-sm">
-                                    تم إرسال الكود لبريدك: <br />
-                                    <span className="text-gray-900 dark:text-white font-bold">{email}</span>
-                                </p>
-
-                                <div className="flex justify-center gap-2" dir="ltr">
-                                    {otpArray.map((digit, idx) => (
-                                        <input
-                                            key={idx}
-                                            id={`otp-${idx}`}
-                                            type="text"
-                                            maxLength={1}
-                                            value={digit}
-                                            placeholder="0"
-                                            onChange={(e) => handleOtpChange(idx, e.target.value)}
-                                            onKeyDown={(e) => handleKeyDown(idx, e)}
-                                            onPaste={handlePaste}
-                                            className="w-12 h-14 text-center text-2xl font-bold rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-300 dark:placeholder-gray-500 focus:border-primary outline-none transition-all"
-                                            autoFocus={idx === 0}
-                                        />
-                                    ))}
-                                </div>
-
-                                <p className={`text-sm font-bold ${otpTimer > 0 ? 'text-gray-500' : 'text-red-500'}`}>
-                                    {otpTimer > 0 ? `صلاحية الكود: ${formatCountdown(otpTimer)}` : 'انتهت صلاحية الكود!'}
-                                </p>
-
-                                {error && <div className="text-red-500 text-sm font-bold px-4 py-2 bg-red-50 rounded-lg">{error}</div>}
-
-                                <div className="flex flex-col gap-3">
-                                    <button
-                                        onClick={verifyOtp}
-                                        disabled={loading || otpArray.some(d => !d)}
-                                        className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-primary/20 disabled:opacity-50"
-                                    >
-                                        {loading ? 'جاري التحقق...' : 'التحقق من الكود'}
-                                    </button>
-                                    <button
-                                        onClick={() => setOtpStep(1)}
-                                        className="w-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 py-3 rounded-xl font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all text-sm"
-                                    >
-                                        تغيير الإيميل أو إعادة الإرسال
-                                    </button>
-                                </div>
                             </div>
-                        )}
-
-                        {otpStep === 3 && (
-                            <form onSubmit={handleResetPassword} className="space-y-4">
-                                <p className="text-gray-500 dark:text-gray-400 text-sm text-center">
-                                    أدخل كلمة المرور الجديدة الخاصة بك
+                            {error && (
+                                <p role="alert" className="chip chip-tomato h-auto w-full justify-start px-3 py-2 text-[12px] leading-5">
+                                    {error}
                                 </p>
+                            )}
+                            <button type="submit" disabled={loading} className="btn btn-primary w-full font-ui">
+                                {loading ? 'جاري الإرسال…' : 'إرسال كود التحقق'}
+                            </button>
+                            <button type="button" onClick={resetForgotState} className="btn btn-ghost w-full font-ui">
+                                العودة لتسجيل الدخول
+                            </button>
+                        </form>
+                    )}
+
+                    {otpStep === 2 && (
+                        <div className="space-y-5">
+                            <p className="body-sm text-ink-2">
+                                أُرسل الكود إلى
+                                <span className="mx-1 font-medium text-ink" dir="ltr">{email}</span>
+                            </p>
+
+                            <div className="flex justify-between gap-2" dir="ltr">
+                                {otpArray.map((digit, idx) => (
+                                    <input
+                                        key={idx}
+                                        id={`otp-${idx}`}
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={1}
+                                        value={digit}
+                                        placeholder="0"
+                                        aria-label={`الرقم ${idx + 1}`}
+                                        onChange={(e) => handleOtpChange(idx, e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(idx, e)}
+                                        onPaste={handlePaste}
+                                        autoFocus={idx === 0}
+                                        className="input h-14 w-11 px-0 text-center font-mono text-[20px] tnum"
+                                    />
+                                ))}
+                            </div>
+
+                            <p className={`font-ui text-sm ${otpTimer > 0 ? 'text-ink-2' : 'text-tomato'}`}>
+                                {otpTimer > 0 ? `صلاحية الكود: ${formatCountdown(otpTimer)}` : 'انتهت صلاحية الكود'}
+                            </p>
+
+                            {error && (
+                                <p role="alert" className="chip chip-tomato h-auto w-full justify-start px-3 py-2 text-[12px] leading-5">
+                                    {error}
+                                </p>
+                            )}
+
+                            <div className="space-y-3">
+                                <button
+                                    type="button"
+                                    onClick={verifyOtp}
+                                    disabled={loading || otpArray.some((d) => !d)}
+                                    className="btn btn-primary w-full font-ui"
+                                >
+                                    {loading ? 'جاري التحقق…' : 'التحقق من الكود'}
+                                </button>
+                                <button type="button" onClick={() => setOtpStep(1)} className="btn btn-secondary w-full font-ui">
+                                    تغيير البريد أو إعادة الإرسال
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {otpStep === 3 && (
+                        <form onSubmit={handleResetPassword} className="space-y-5">
+                            <p className="body-sm text-ink-2">أدخل كلمة المرور الجديدة.</p>
+                            <div>
+                                <label htmlFor="new-password" className="field-label">كلمة المرور الجديدة</label>
                                 <input
+                                    id="new-password"
                                     type="password"
                                     required
-                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm font-ui"
-                                    placeholder="كلمة المرور الجديدة"
+                                    autoComplete="new-password"
+                                    className="input"
+                                    placeholder="••••••••"
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                 />
+                            </div>
+                            <div>
+                                <label htmlFor="confirm-password" className="field-label">تأكيد كلمة المرور</label>
                                 <input
+                                    id="confirm-password"
                                     type="password"
                                     required
-                                    className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm font-ui"
-                                    placeholder="تأكيد كلمة المرور"
+                                    autoComplete="new-password"
+                                    className="input"
+                                    placeholder="••••••••"
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                 />
-                                {error && <div className="text-red-500 text-sm text-center font-bold px-4 py-2 bg-red-50 rounded-lg">{error}</div>}
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-primary hover:bg-emerald-700 transition-all font-bold shadow-lg shadow-primary/20"
-                                >
-                                    {loading ? 'جاري التغيير...' : 'تحديث كلمة المرور'}
-                                </button>
-                            </form>
-                        )}
-                    </div>
-                )}
-            </div>
-        </div>
+                            </div>
+                            {error && (
+                                <p role="alert" className="chip chip-tomato h-auto w-full justify-start px-3 py-2 text-[12px] leading-5">
+                                    {error}
+                                </p>
+                            )}
+                            <button type="submit" disabled={loading} className="btn btn-primary w-full font-ui">
+                                {loading ? 'جاري التغيير…' : 'تحديث كلمة المرور'}
+                            </button>
+                        </form>
+                    )}
+                </div>
+            )}
+        </AuthShell>
     );
 }

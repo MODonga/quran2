@@ -11,67 +11,55 @@ export default function ResultView() {
     const result = percentage(score, questions.length);
 
     return (
-        <div className="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden text-center transition-colors">
-            <div className={`h-2 w-full ${quizSuccess ? 'bg-green-500' : 'bg-red-500'}`} />
+        <div className="w-full">
+            <div className="card hero-card text-center">
+                <span className={`chip mb-6 ${quizSuccess ? 'chip-sage' : 'chip-tomato'}`}>
+                    {quizSuccess ? 'تم الحفظ' : 'يحتاج مراجعة'}
+                </span>
 
-            <div className="p-8 md:p-12">
-                <div
-                    className={`w-24 h-24 mx-auto mb-6 rounded-full flex items-center justify-center text-4xl shadow-inner ${
-                        quizSuccess
-                            ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-emerald-400'
-                            : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
-                    }`}
-                >
-                    {quizSuccess ? '✅' : '❌'}
-                </div>
+                <h1 className="h1 mb-3">
+                    {quizSuccess ? 'ثبتت الآية' : 'الآية تحتاج جولة أخرى'}
+                </h1>
 
-                <h2 className="text-3xl font-bold font-ui text-gray-900 dark:text-white mb-2">
-                    {quizSuccess ? 'تم الحفظ بنجاح!' : 'تحتاج لمراجعة أكثر'}
-                </h2>
-
-                <p className="text-gray-500 dark:text-gray-400 font-ui mb-8">
+                <p className="body-sm mx-auto mb-10 max-w-[46ch] text-ink-2">
                     {quizSuccess
-                        ? `لقد أكملت حفظ الآية رقم ${currentAyah?.ayah_number ?? ''} من سورة ${currentAyah?.surah_name ?? ''} بنجاح.`
-                        : 'درجتك في الاختبار أقل من 80%. عليك مراجعة الآية والمحاولة مرة أخرى.'}
+                        ? `أتممت آية ${currentAyah?.ayah_number ?? ''} من سورة ${currentAyah?.surah_name ?? ''}. ستُعاد عليك في موعدها القادم.`
+                        : 'النتيجة أقل من 80%. أعد الاختبار قبل أن تنتقل.'}
                 </p>
 
-                <div className="flex justify-center items-center gap-8 mb-12">
-                    <div>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">{result}%</div>
-                        <div className="text-xs text-gray-400 dark:text-gray-500 font-ui uppercase tracking-wider">نسبة النجاح</div>
+                <div className="mx-auto mb-10 grid max-w-sm grid-cols-2 divide-x divide-[var(--hairline)] rtl:divide-x-reverse">
+                    <div className="px-4">
+                        <div className="font-display text-[44px] font-bold leading-none tnum text-ink">{result}%</div>
+                        <div className="caption mt-2">نسبة النجاح</div>
                     </div>
-                    <div className="w-px h-12 bg-gray-100 dark:bg-gray-700" />
-                    <div>
-                        <div className="text-4xl font-bold text-gray-900 dark:text-white">
+                    <div className="px-4">
+                        <div className="font-display text-[44px] font-bold leading-none tnum text-ink">
                             {score}/{questions.length}
                         </div>
-                        <div className="text-xs text-gray-400 dark:text-gray-500 font-ui uppercase tracking-wider">الإجابات الصحيحة</div>
+                        <div className="caption mt-2">إجابات صحيحة</div>
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <div className="flex flex-col justify-center gap-3 sm:flex-row">
                     {quizSuccess ? (
                         <button
                             onClick={() => void continueSession()}
                             disabled={isLoading}
-                            className="flex-1 px-8 py-4 bg-primary text-white rounded-xl font-bold font-ui hover:bg-emerald-700 transition-all shadow-lg shadow-primary/20"
+                            className="btn btn-primary font-ui"
                         >
-                            {isLoading ? 'جاري التحميل...' : 'الآية التالية'}
+                            {isLoading ? 'جاري التحميل…' : 'الآية التالية'}
                         </button>
                     ) : (
-                        <button
-                            onClick={retryQuiz}
-                            className="flex-1 px-8 py-4 bg-red-600 text-white rounded-xl font-bold font-ui hover:bg-red-700 transition-all shadow-lg shadow-red-600/20"
-                        >
+                        <button onClick={retryQuiz} className="btn btn-primary font-ui">
                             إعادة الاختبار
                         </button>
                     )}
 
                     <button
                         onClick={() => router.push('/quran/dashboard')}
-                        className="px-8 py-4 bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-xl font-bold font-ui hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
+                        className="btn btn-secondary font-ui"
                     >
-                        العودة للرئيسية
+                        العودة للوحة التحكم
                     </button>
                 </div>
             </div>

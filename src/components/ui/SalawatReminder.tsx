@@ -40,19 +40,19 @@ export default function SalawatReminder() {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed bottom-6 right-6 z-[9999] animate-in slide-in-from-right-full duration-500 ease-out rtl:slide-in-from-left-full">
+        <div className="fixed bottom-6 start-6 z-50 animate-reveal-up">
             <div
                 onClick={dismiss}
-                className="relative flex items-center gap-4 bg-white dark:bg-gray-800 border-2 border-primary/20 p-4 pr-6 pl-10 rounded-2xl shadow-xl cursor-pointer hover:border-primary/40 transition-all active:scale-95 group"
+                className="relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-[16px] border border-hairline bg-surface py-3 pe-10 ps-4 shadow-lg"
             >
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-pine-tint font-display text-[18px] text-pine">
                     ﷺ
-                </div>
+                </span>
 
-                <div className="flex flex-col">
-                    <span className="text-gray-900 dark:text-white font-bold text-lg font-ui">صلي على محمد</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400 font-ui">ﷺ ﷺ ﷺ</span>
-                </div>
+                <span className="flex flex-col">
+                    <span className="font-ui text-[15px] font-semibold text-ink">صلي على محمد</span>
+                    <span className="caption">تذكير كل دقيقة</span>
+                </span>
 
                 <button
                     onClick={(event) => {
@@ -60,16 +60,16 @@ export default function SalawatReminder() {
                         dismissForever();
                     }}
                     aria-label="إغلاق التنبيه"
-                    className="absolute top-2 left-2 w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 hover:text-gray-600 transition-colors"
+                    className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-ink-3 hover:bg-paper-soft hover:text-ink"
                 >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
 
-                <div className="absolute bottom-0 right-0 left-0 h-1 bg-gray-100 dark:bg-gray-700 rounded-b-2xl overflow-hidden">
-                    <div className="h-full bg-primary salawat-progress" />
-                </div>
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-paper-soft">
+                    <span className="block h-full bg-pine salawat-progress" />
+                </span>
             </div>
         </div>
     );

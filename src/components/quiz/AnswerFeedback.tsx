@@ -7,28 +7,31 @@ interface AnswerFeedbackProps {
 export default function AnswerFeedback({ result }: AnswerFeedbackProps) {
     return (
         <div
-            className={`mt-8 p-4 rounded-xl border flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300 ${
+            role="status"
+            className={`mt-6 flex items-start gap-3 rounded-[12px] border px-4 py-3 ${
                 result.correct
-                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                    : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                    ? 'border-[rgba(161,181,139,0.55)] bg-[rgba(161,181,139,0.16)]'
+                    : 'border-[rgba(214,47,46,0.45)] bg-[rgba(214,47,46,0.08)]'
             }`}
         >
-            <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center text-xl text-white ${
-                    result.correct ? 'bg-green-500' : 'bg-red-500'
+            <span
+                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                    result.correct ? 'bg-sage text-[#0B0D14]' : 'bg-tomato text-[#FFFEF8]'
                 }`}
             >
-                {result.correct ? '✓' : '✕'}
-            </div>
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24" aria-hidden>
+                    {result.correct ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    ) : (
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    )}
+                </svg>
+            </span>
             <div>
-                <h4
-                    className={`font-bold font-ui ${
-                        result.correct ? 'text-green-800 dark:text-green-200' : 'text-red-800 dark:text-red-200'
-                    }`}
-                >
-                    {result.correct ? 'إجابة صحيحة!' : 'إجابة خاطئة'}
-                </h4>
-                {result.feedback && <p className="text-sm opacity-90 font-ui mt-0.5">{result.feedback}</p>}
+                <p className={`font-ui text-[14px] font-semibold ${result.correct ? 'text-sage-ink' : 'text-tomato'}`}>
+                    {result.correct ? 'إجابة صحيحة' : 'إجابة خاطئة'}
+                </p>
+                {result.feedback && <p className="body-sm mt-1 text-ink-2">{result.feedback}</p>}
             </div>
         </div>
     );

@@ -28,35 +28,29 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
     const correctOption = (index: number) => isCorrectOption(question, index, result?.correctAnswer);
 
     const getOptionClass = (index: number) => {
-        const baseClass =
-            'w-full p-4 rounded-lg border-2 text-right transition-all duration-200 flex items-center justify-between ';
+        const base =
+            'flex w-full items-center justify-between gap-4 rounded-[12px] border px-4 py-4 text-start transition-colors duration-200 ';
 
         if (result) {
             if (correctOption(index)) {
-                return baseClass + 'bg-green-50 dark:bg-green-900/10 border-green-500 text-green-700 dark:text-emerald-400';
+                return base + 'border-[rgba(161,181,139,0.8)] bg-[rgba(161,181,139,0.18)] text-ink';
             }
             if (index === selectedOption && !result.correct) {
-                return baseClass + 'bg-red-50 dark:bg-red-900/10 border-red-500 text-red-700 dark:text-red-400';
+                return base + 'border-[rgba(214,47,46,0.6)] bg-[rgba(214,47,46,0.08)] text-ink';
             }
-            return baseClass + 'border-gray-200 dark:border-gray-700 opacity-50';
+            return base + 'border-hairline text-ink-3';
         }
 
         if (selectedOption === index) {
-            return baseClass + 'border-primary bg-primary/5 dark:bg-primary/10 text-primary';
+            return base + 'border-pine bg-pine-tint text-ink';
         }
 
-        return (
-            baseClass +
-            'border-gray-200 dark:border-gray-700 hover:border-primary/50 dark:hover:border-primary/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-300 transition-colors'
-        );
+        return base + 'border-hairline-strong text-ink hover:border-pine hover:bg-paper-soft';
     };
 
     return (
         <div className="space-y-6">
-            <h3
-                className="text-xl font-bold font-ui text-gray-900 dark:text-white mb-6 transition-colors"
-                style={{ lineHeight: 1.5 }}
-            >
+            <h3 className="font-display text-[22px] font-bold leading-relaxed text-ink md:text-[24px]">
                 {question.question}
             </h3>
 
@@ -66,16 +60,29 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
                         key={index}
                         onClick={() => !result && setSelectedOption(index)}
                         disabled={isSubmitting || Boolean(result)}
+                        aria-pressed={selectedOption === index}
                         className={getOptionClass(index)}
                     >
-                        <span className="font-quran text-lg">{optionText(option)}</span>
-                        {selectedOption === index && !result && <div className="w-4 h-4 rounded-full bg-primary" />}
-                        {result && correctOption(index) && (
-                            <span className="text-green-600 dark:text-emerald-400">✅</span>
-                        )}
-                        {result && index === selectedOption && !result.correct && (
-                            <span className="text-red-600 dark:text-red-400">❌</span>
-                        )}
+                        <span className="quran-text text-[20px] leading-[1.9]">{optionText(option)}</span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                            {result && correctOption(index) && (
+                                <svg className="h-5 w-5 text-sage-ink" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            )}
+                            {result && index === selectedOption && !result.correct && (
+                                <svg className="h-5 w-5 text-tomato" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            )}
+                            {!result && (
+                                <span
+                                    className={`block h-4 w-4 rounded-full border ${
+                                        selectedOption === index ? 'border-pine bg-pine' : 'border-hairline-strong'
+                                    }`}
+                                />
+                            )}
+                        </span>
                     </button>
                 ))}
             </div>
@@ -86,27 +93,9 @@ export default function MCQQuestion({ question, onAnswer, isSubmitting, result }
                 <button
                     onClick={handleSubmit}
                     disabled={selectedOption === null || isSubmitting}
-                    className={`w-full py-4 rounded-xl font-bold font-ui text-white mt-8 transition-all active:scale-[0.98] shadow-sm ${
-                        selectedOption === null || isSubmitting
-                            ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
-                            : 'bg-primary hover:bg-emerald-700 shadow-emerald-200 dark:shadow-none'
-                    }`}
+                    className="btn btn-primary mt-4 w-full font-ui"
                 >
-                    {isSubmitting ? (
-                        <span className="flex items-center justify-center gap-2">
-                            <svg className="animate-spin h-5 w-5 text-current" fill="none" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                <path
-                                    className="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                />
-                            </svg>
-                            جاري التحقق...
-                        </span>
-                    ) : (
-                        'تأكيد الإجابة'
-                    )}
+                    {isSubmitting ? 'جاري التحقق…' : 'تأكيد الإجابة'}
                 </button>
             )}
         </div>

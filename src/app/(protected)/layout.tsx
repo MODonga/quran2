@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
+import AppNav from '@/components/ui/AppNav';
 import { useAuthStore } from '@/store/auth.store';
 import { useIsClient } from '@/lib/useIsClient';
 
@@ -22,8 +23,21 @@ export default function ProtectedLayout({
     }, [isClient, isAuthenticated, router]);
 
     if (!isClient || !isAuthenticated) {
-        return <div className="flex h-screen items-center justify-center font-ui">جاري التحميل...</div>;
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-paper">
+                <div className="w-full max-w-md space-y-3 px-6">
+                    <div className="skeleton h-4 w-1/3" />
+                    <div className="skeleton h-10 w-full" />
+                    <div className="skeleton h-10 w-5/6" />
+                </div>
+            </div>
+        );
     }
 
-    return <>{children}</>;
+    return (
+        <div className="min-h-screen bg-paper">
+            <AppNav />
+            <main className="shell py-8 md:py-12">{children}</main>
+        </div>
+    );
 }

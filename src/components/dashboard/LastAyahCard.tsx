@@ -6,32 +6,25 @@ interface LastAyahCardProps {
 
 export default function LastAyahCard({ surah, ayahText, ayahNumber }: LastAyahCardProps) {
     return (
-        <div className="rounded-xl shadow-sm p-6 border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 relative overflow-hidden transition-colors">
-            {/* Decorative Background Pattern */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary/50"></div>
-
-            <div className="flex justify-between items-center mb-6">
-                <h3 className="text-gray-900 dark:text-white font-bold font-ui text-lg flex items-center gap-2">
-                    <span className="w-1.5 h-6 bg-secondary rounded-full inline-block"></span>
-                    آخر آية محفوظة
-                </h3>
-                {surah && (
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300 font-ui bg-gray-50 dark:bg-gray-700/50 px-3 py-1.5 rounded-lg border border-gray-100 dark:border-gray-600">
-                        سورة {surah}
-                    </span>
-                )}
+        <section className="card">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p className="eyebrow-ar mb-1">آخر آية محفوظة</p>
+                    <h2 className="h2">من حيث توقفت</h2>
+                </div>
+                {surah && <span className="chip chip-pine">{surah.startsWith('سورة') ? surah : `سورة ${surah}`}</span>}
             </div>
 
-            <div className="text-center py-8">
-                <p dir="rtl" className="font-quran text-2xl md:text-3xl text-gray-800 dark:text-gray-100 leading-[2]">
+            <div className="rounded-[16px] border border-hairline bg-paper-soft px-5 py-8 md:px-8 md:py-10">
+                <p dir="rtl" className="quran-text text-center text-[24px] md:text-[30px]">
                     {ayahText}
                 </p>
-                <div className="mt-6 flex justify-center">
-                    <span className="text-xs font-bold text-secondary font-ui border border-secondary/30 px-3 py-1 rounded-full bg-secondary/5">
-                        الآية {ayahNumber}
-                    </span>
-                </div>
             </div>
-        </div>
+
+            <div className="mt-5 flex items-center justify-between">
+                <span className="font-mono text-[11px] tracking-[0.14em] text-ink-3">AYAH</span>
+                <span className="font-mono text-[15px] font-medium tnum text-ink">{ayahNumber}</span>
+            </div>
+        </section>
     );
 }
