@@ -369,7 +369,9 @@
   }
 
   .quran-text {
-    font-family: var(--font-display);
+    /* The next/font variables live on <body>, so they are referenced here rather
+       than through a :root token (a :root token would resolve them to nothing). */
+    font-family: var(--font-quran), var(--font-ui-ar), "Scheherazade New", "Noto Naskh Arabic", serif;
     line-height: 2.2;
     letter-spacing: 0;
     color: var(--ink);
